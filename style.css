@@ -1,18 +1,35 @@
 /* ==========================================================================
-   大梦初醒 · Dream Awaken — Monochrome Silver-Halide & Darkroom Console UI
+   大梦初醒 · Dream Awaken — 四态主题美学（日间明透 / 夜间银盐 / 液态玻璃 / 跟随酒馆）
    ========================================================================== */
 
 #ins-theater-overlay {
-    --rv-bg: #f3f3f1;
-    --rv-bg-elevated: rgba(255, 255, 255, 0.88);
+    /* 默认：日间 · 晨雾纸本 (Day) */
+    --rv-bg: #f6f5f2;
+    --rv-bg-elevated: rgba(255, 255, 255, 0.9);
     --rv-surface: #ffffff;
-    --rv-glass-dark: linear-gradient(135deg, rgba(28, 28, 27, 0.92) 0%, rgba(48, 47, 45, 0.88) 55%, rgba(22, 22, 21, 0.95) 100%);
-    --rv-ink: #151514;
-    --rv-ink-sec: #5c5b57;
-    --rv-ink-muted: #94928c;
-    --rv-line: rgba(21, 21, 20, 0.09);
-    --rv-line-strong: rgba(21, 21, 20, 0.22);
-    --rv-pill-bg: rgba(21, 21, 20, 0.045);
+    --rv-surface-hover: #faf9f6;
+    --rv-ink: #1c1b1a;
+    --rv-ink-sec: #5e5b56;
+    --rv-ink-muted: #96928b;
+    --rv-line: rgba(28, 27, 26, 0.085);
+    --rv-line-strong: rgba(28, 27, 26, 0.2);
+    --rv-pill-bg: rgba(28, 27, 26, 0.045);
+    --rv-frame-border: rgba(255, 255, 255, 0.85);
+    --rv-frame-blur: none;
+    --rv-glass-dock: linear-gradient(135deg, rgba(34, 33, 31, 0.9) 0%, rgba(52, 50, 47, 0.88) 100%);
+    --rv-dock-ink: #f7f6f2;
+
+    /* 日间专属：明亮通透画报滤镜（彻底告别日间黑图压抑感） */
+    --rv-hero-bg-base: #edeae4;
+    --rv-hero-ink: #1b1a18;
+    --rv-hero-ink-sub: rgba(27, 26, 24, 0.66);
+    --rv-hero-line: rgba(27, 26, 24, 0.12);
+    --rv-hero-chip-bg: rgba(255, 255, 255, 0.62);
+    --rv-hero-chip-border: rgba(27, 26, 24, 0.16);
+    --rv-hero-img-filter: grayscale(25%) contrast(1.02) brightness(1.06);
+    --rv-hero-vignette: linear-gradient(180deg, rgba(250, 248, 244, 0.22) 0%, rgba(246, 244, 239, 0.68) 58%, rgba(246, 244, 239, 0.94) 100%);
+    --rv-watermark-color: rgba(28, 27, 26, 0.12);
+
     --rv-serif: "Didot", "Bodoni MT", "Playfair Display", "Georgia", "Noto Serif SC", "Songti SC", serif;
     --rv-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", sans-serif;
     --rv-mono: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
@@ -22,9 +39,9 @@
     right: 0;
     top: var(--da-vv-top, 0px);
     height: var(--da-vv-height, 100dvh);
-    background: rgba(12, 12, 12, 0.5);
-    backdrop-filter: blur(16px) saturate(110%);
-    -webkit-backdrop-filter: blur(16px) saturate(110%);
+    background: rgba(16, 15, 14, 0.42);
+    backdrop-filter: blur(14px) saturate(110%);
+    -webkit-backdrop-filter: blur(14px) saturate(110%);
     z-index: 9999;
     display: flex;
     align-items: center;
@@ -38,17 +55,91 @@
     box-sizing: border-box;
 }
 
-#ins-theater-overlay[data-theme="noir"] {
+/* ==================== 主题 2：夜间 · 暗夜银盐 (Night / Noir) ==================== */
+#ins-theater-overlay[data-theme="night"] {
     --rv-bg: #111110;
     --rv-bg-elevated: rgba(25, 25, 24, 0.9);
     --rv-surface: #181817;
-    --rv-glass-dark: linear-gradient(135deg, rgba(242, 241, 238, 0.95) 0%, rgba(210, 208, 203, 0.9) 100%);
+    --rv-surface-hover: #20201e;
     --rv-ink: #f2f1ed;
     --rv-ink-sec: #a8a6a0;
     --rv-ink-muted: #6e6c66;
     --rv-line: rgba(255, 255, 255, 0.085);
     --rv-line-strong: rgba(255, 255, 255, 0.22);
-    --rv-pill-bg: rgba(255, 255, 255, 0.055);
+    --rv-pill-bg: rgba(255, 255, 255, 0.06);
+    --rv-frame-border: rgba(255, 255, 255, 0.12);
+    --rv-glass-dock: linear-gradient(135deg, rgba(242, 241, 238, 0.95) 0%, rgba(212, 210, 205, 0.9) 100%);
+    --rv-dock-ink: #141413;
+
+    --rv-hero-bg-base: #141413;
+    --rv-hero-ink: #f4f3ef;
+    --rv-hero-ink-sub: rgba(244, 243, 239, 0.72);
+    --rv-hero-line: rgba(255, 255, 255, 0.14);
+    --rv-hero-chip-bg: rgba(255, 255, 255, 0.1);
+    --rv-hero-chip-border: rgba(255, 255, 255, 0.26);
+    --rv-hero-img-filter: grayscale(100%) contrast(1.18) brightness(0.52);
+    --rv-hero-vignette: linear-gradient(180deg, rgba(15, 15, 14, 0.25) 0%, rgba(15, 15, 14, 0.65) 55%, rgba(15, 15, 14, 0.92) 100%);
+    --rv-watermark-color: rgba(255, 255, 255, 0.17);
+}
+
+/* ==================== 主题 3：液态玻璃 (Liquid Glass / Apple Vision 折射感) ==================== */
+#ins-theater-overlay[data-theme="glass"] {
+    background: rgba(18, 22, 28, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    --rv-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(235, 242, 252, 0.14) 52%, rgba(255, 255, 255, 0.2) 100%);
+    --rv-bg-elevated: rgba(255, 255, 255, 0.22);
+    --rv-surface: rgba(255, 255, 255, 0.24);
+    --rv-surface-hover: rgba(255, 255, 255, 0.34);
+    --rv-ink: #ffffff;
+    --rv-ink-sec: rgba(255, 255, 255, 0.84);
+    --rv-ink-muted: rgba(255, 255, 255, 0.62);
+    --rv-line: rgba(255, 255, 255, 0.22);
+    --rv-line-strong: rgba(255, 255, 255, 0.44);
+    --rv-pill-bg: rgba(255, 255, 255, 0.16);
+    --rv-frame-border: rgba(255, 255, 255, 0.48);
+    --rv-frame-blur: blur(30px) saturate(165%);
+    --rv-glass-dock: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.18) 100%);
+    --rv-dock-ink: #ffffff;
+
+    --rv-hero-bg-base: rgba(30, 38, 48, 0.32);
+    --rv-hero-ink: #ffffff;
+    --rv-hero-ink-sub: rgba(255, 255, 255, 0.82);
+    --rv-hero-line: rgba(255, 255, 255, 0.26);
+    --rv-hero-chip-bg: rgba(255, 255, 255, 0.2);
+    --rv-hero-chip-border: rgba(255, 255, 255, 0.45);
+    --rv-hero-img-filter: saturate(115%) contrast(1.04) brightness(0.86);
+    --rv-hero-vignette: linear-gradient(180deg, rgba(28, 36, 48, 0.12) 0%, rgba(22, 28, 38, 0.44) 60%, rgba(18, 24, 34, 0.68) 100%);
+    --rv-watermark-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ==================== 主题 4：跟随酒馆美化 (Follow SillyTavern Theme) ==================== */
+#ins-theater-overlay[data-theme="tavern"] {
+    --rv-bg: var(--SmartThemeBlurTintColor, #1f1e24);
+    --rv-bg-elevated: color-mix(in srgb, var(--SmartThemeBlurTintColor, #26252c) 85%, rgba(255, 255, 255, 0.06));
+    --rv-surface: color-mix(in srgb, var(--SmartThemeBlurTintColor, #24232a) 78%, rgba(255, 255, 255, 0.08));
+    --rv-surface-hover: color-mix(in srgb, var(--SmartThemeBlurTintColor, #2a2930) 72%, rgba(255, 255, 255, 0.12));
+    --rv-ink: var(--SmartThemeBodyColor, #eae7e1);
+    --rv-ink-sec: color-mix(in srgb, var(--SmartThemeBodyColor, #eae7e1) 74%, transparent);
+    --rv-ink-muted: var(--SmartThemeEmColor, rgba(234, 231, 225, 0.52));
+    --rv-line: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
+    --rv-line-strong: color-mix(in srgb, var(--SmartThemeBodyColor, #ffffff) 26%, transparent);
+    --rv-pill-bg: color-mix(in srgb, var(--SmartThemeBodyColor, #ffffff) 8%, transparent);
+    --rv-frame-border: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+    --rv-frame-blur: blur(calc(var(--SmartThemeBlurStrength, 12) * 1px));
+    --rv-glass-dock: color-mix(in srgb, var(--SmartThemeBlurTintColor, #18171c) 92%, #000000);
+    --rv-dock-ink: var(--SmartThemeBodyColor, #f2efe9);
+
+    --rv-hero-bg-base: color-mix(in srgb, var(--SmartThemeBlurTintColor, #1c1b20) 90%, #000000);
+    --rv-hero-ink: var(--SmartThemeBodyColor, #f5f3ef);
+    --rv-hero-ink-sub: color-mix(in srgb, var(--SmartThemeBodyColor, #f5f3ef) 76%, transparent);
+    --rv-hero-line: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    --rv-hero-chip-bg: rgba(255, 255, 255, 0.12);
+    --rv-hero-chip-border: rgba(255, 255, 255, 0.28);
+    --rv-hero-img-filter: grayscale(40%) contrast(1.08) brightness(0.62);
+    --rv-hero-vignette: linear-gradient(180deg, rgba(16, 16, 20, 0.22) 0%, rgba(16, 16, 20, 0.76) 100%);
+    --rv-watermark-color: color-mix(in srgb, var(--SmartThemeQuoteColor, #ffffff) 22%, transparent);
 }
 
 #ins-theater-overlay *,
@@ -71,6 +162,7 @@
     visibility: visible;
 }
 
+/* 主视窗 */
 .rv-frame {
     width: 100%;
     max-width: 500px;
@@ -78,21 +170,42 @@
     background: var(--rv-bg);
     background-image: radial-gradient(var(--rv-line) 0.75px, transparent 0.75px);
     background-size: 16px 16px;
+    backdrop-filter: var(--rv-frame-blur);
+    -webkit-backdrop-filter: var(--rv-frame-blur);
     border-radius: 28px;
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--rv-frame-border);
     box-shadow:
-        0 40px 90px -20px rgba(0, 0, 0, 0.45),
-        0 12px 32px -8px rgba(0, 0, 0, 0.18);
+        0 40px 90px -20px rgba(0, 0, 0, 0.36),
+        0 12px 32px -8px rgba(0, 0, 0, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     position: relative;
     transform: translateY(14px) scale(0.985);
-    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease, color 0.3s ease;
 }
 
-#ins-theater-overlay[data-theme="noir"] .rv-frame {
-    border-color: rgba(255, 255, 255, 0.12);
+/* 液态玻璃专属：流光镜面折射内高光边框 */
+#ins-theater-overlay[data-theme="glass"] .rv-frame {
+    background-image:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0.24) 100%);
+    background-size: 100% 100%;
+    box-shadow:
+        0 35px 80px -15px rgba(8, 14, 24, 0.42),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.28);
+}
+
+#ins-theater-overlay[data-theme="glass"] .rv-console-tile,
+#ins-theater-overlay[data-theme="glass"] .rv-film-card,
+#ins-theater-overlay[data-theme="glass"] .rv-telemetry-bar,
+#ins-theater-overlay[data-theme="glass"] .rv-composer-drawer {
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    box-shadow:
+        0 8px 24px rgba(10, 16, 26, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 #ins-theater-overlay[data-device="desktop"] .rv-frame {
@@ -103,54 +216,49 @@
     transform: translateY(0) scale(1);
 }
 
-/* ==================== 1. 顶部遥测栏 ==================== */
+/* ==================== 1. 顶部文艺眉栏 & 四态主题选择器 ==================== */
 .rv-topbar {
     padding: 15px 20px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: color-mix(in srgb, var(--rv-bg) 82%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--rv-surface) 45%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--rv-line);
-    z-index: 20;
+    z-index: 35;
     flex-shrink: 0;
+    position: relative;
 }
 
-.rv-signal-left {
+.rv-literary-left {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     min-width: 0;
 }
 
-.rv-live-pill {
+.rv-poetic-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
+    gap: 5px;
+    padding: 3px 10px;
     border-radius: 999px;
     border: 1px solid var(--rv-line-strong);
-    font-family: var(--rv-mono);
-    font-size: 9.5px;
-    letter-spacing: 1.4px;
+    font-family: var(--rv-serif);
+    font-size: 11px;
+    letter-spacing: 1.2px;
     color: var(--rv-ink);
     background: var(--rv-surface);
+    white-space: nowrap;
 }
 
-.rv-live-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--rv-ink);
-}
-
-.rv-coord-text {
-    font-family: var(--rv-mono);
-    font-size: 10.5px;
-    letter-spacing: 1px;
-    color: var(--rv-ink-muted);
+.rv-poetic-motto {
+    font-family: var(--rv-serif);
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    color: var(--rv-ink-sec);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -159,35 +267,119 @@
 .rv-top-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     flex-shrink: 0;
+    position: relative;
+}
+
+/* 主题触发胶囊 + 下拉浮层 */
+.rv-theme-dropdown-wrap {
+    position: relative;
 }
 
 .rv-mini-pill-btn {
-    height: 28px;
-    padding: 0 11px !important;
+    height: 30px;
+    padding: 0 12px !important;
     border-radius: 999px !important;
     border: 1px solid var(--rv-line-strong) !important;
     background: var(--rv-surface) !important;
     color: var(--rv-ink) !important;
-    font-family: var(--rv-mono) !important;
-    font-size: 10.5px !important;
-    letter-spacing: 0.6px;
+    font-size: 11.5px !important;
+    letter-spacing: 0.5px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     transition: all 0.2s ease;
 }
 
 .rv-mini-pill-btn:hover {
-    background: var(--rv-ink) !important;
-    color: var(--rv-surface) !important;
+    border-color: var(--rv-ink) !important;
+}
+
+.rv-theme-caret {
+    font-size: 9px;
+    opacity: 0.65;
+    transition: transform 0.2s ease;
+}
+
+.rv-theme-dropdown-wrap.open .rv-theme-caret {
+    transform: rotate(180deg);
+}
+
+.rv-theme-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 188px;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(28, 27, 26, 0.92);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 60;
+}
+
+.rv-theme-dropdown-wrap.open .rv-theme-menu {
+    display: flex;
+    animation: rvPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rvPopIn {
+    from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.rv-theme-option {
+    width: 100%;
+    padding: 8px 11px !important;
+    border-radius: 12px !important;
+    border: none !important;
+    background: transparent !important;
+    color: rgba(245, 244, 240, 0.82) !important;
+    font-size: 12px !important;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.rv-theme-option:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+}
+
+.rv-theme-option.selected {
+    background: #f4f3ef !important;
+    color: #161615 !important;
+    font-weight: 600;
+}
+
+.rv-opt-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rv-opt-check {
+    font-size: 11px;
+    opacity: 0;
+}
+
+.rv-theme-option.selected .rv-opt-check {
+    opacity: 1;
 }
 
 .rv-icon-circle {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     border: 1px solid var(--rv-line-strong) !important;
     background: var(--rv-surface) !important;
@@ -222,16 +414,17 @@
     border-radius: 99px;
 }
 
-/* ==================== 2. 银盐主视觉画报 ==================== */
+/* ==================== 2. 多主题独立画报（日间明透 / 夜间深邃 / 玻璃折射） ==================== */
 .rv-editorial-hero {
     position: relative;
     border-radius: 22px;
     overflow: hidden;
-    background: #141413;
-    color: #f4f3ef;
+    background: var(--rv-hero-bg-base);
+    color: var(--rv-hero-ink);
     margin-bottom: 12px;
     border: 1px solid var(--rv-line-strong);
-    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.24);
+    box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.14);
+    transition: background 0.35s ease, color 0.3s ease;
 }
 
 .rv-hero-backdrop {
@@ -240,20 +433,20 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: grayscale(100%) contrast(1.18) brightness(0.52);
-    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+    filter: var(--rv-hero-img-filter);
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
 }
 
 .rv-editorial-hero:hover .rv-hero-backdrop {
     transform: scale(1.03);
-    filter: grayscale(100%) contrast(1.15) brightness(0.6);
 }
 
 .rv-hero-vignette {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(15, 15, 14, 0.25) 0%, rgba(15, 15, 14, 0.65) 55%, rgba(15, 15, 14, 0.92) 100%);
+    background: var(--rv-hero-vignette);
     pointer-events: none;
+    transition: background 0.4s ease;
 }
 
 .rv-astrolabe-watermark {
@@ -262,7 +455,7 @@
     bottom: -24px;
     width: 190px;
     height: 190px;
-    color: rgba(255, 255, 255, 0.17);
+    color: var(--rv-watermark-color);
     pointer-events: none;
 }
 
@@ -277,7 +470,7 @@
 }
 
 #ins-theater-overlay[data-device="desktop"] .rv-hero-inner {
-    min-height: 220px;
+    min-height: 222px;
     padding: 22px 26px;
 }
 
@@ -292,25 +485,27 @@
     font-family: var(--rv-mono);
     font-size: 10px;
     letter-spacing: 2px;
-    color: rgba(244, 243, 239, 0.72);
+    color: var(--rv-hero-ink-sub);
     text-transform: uppercase;
 }
 
 .rv-upload-chip {
-    padding: 4px 10px !important;
+    padding: 4px 11px !important;
     border-radius: 999px !important;
-    border: 1px solid rgba(255, 255, 255, 0.26) !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-    backdrop-filter: blur(8px);
-    color: #f4f3ef !important;
+    border: 1px solid var(--rv-hero-chip-border) !important;
+    background: var(--rv-hero-chip-bg) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--rv-hero-ink) !important;
     font-size: 10.5px !important;
     letter-spacing: 0.5px;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: all 0.2s;
 }
 
 .rv-upload-chip:hover {
-    background: rgba(255, 255, 255, 0.24) !important;
+    transform: translateY(-1px);
+    opacity: 0.92;
 }
 
 .rv-hero-main {
@@ -325,7 +520,7 @@
     letter-spacing: 0.6px;
     line-height: 1.05;
     margin: 0 0 6px;
-    color: #ffffff;
+    color: var(--rv-hero-ink);
 }
 
 .rv-cn-title-row {
@@ -340,39 +535,39 @@
     font-size: 18px;
     font-weight: 600;
     letter-spacing: 3px;
-    color: #f4f3ef;
+    color: var(--rv-hero-ink);
 }
 
 .rv-hz-meta {
     font-family: var(--rv-mono);
     font-size: 10.5px;
-    color: rgba(244, 243, 239, 0.6);
+    color: var(--rv-hero-ink-sub);
     letter-spacing: 1px;
 }
 
 .rv-poetic-line {
-    font-size: 12px;
-    color: rgba(244, 243, 239, 0.76);
+    font-size: 12.5px;
+    color: var(--rv-hero-ink-sub);
     letter-spacing: 0.5px;
     margin: 0;
     max-width: 88%;
-    line-height: 1.6;
+    line-height: 1.65;
 }
 
 .rv-hero-bottom-telemetry {
     margin-top: 14px;
     padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid var(--rv-hero-line);
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-family: var(--rv-mono);
     font-size: 10px;
     letter-spacing: 1.2px;
-    color: rgba(244, 243, 239, 0.65);
+    color: var(--rv-hero-ink-sub);
 }
 
-/* ==================== 3. 全新实用「暗房显影控制台」(替换原无用波段条) ==================== */
+/* ==================== 3. 实用暗房四格控制台 ==================== */
 .rv-console-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -388,7 +583,6 @@
 
 .rv-console-tile {
     background: var(--rv-bg-elevated);
-    backdrop-filter: blur(12px);
     border: 1px solid var(--rv-line) !important;
     border-radius: 16px !important;
     padding: 11px 12px !important;
@@ -404,13 +598,19 @@
 
 .rv-console-tile:hover {
     border-color: var(--rv-line-strong) !important;
+    background: var(--rv-surface-hover) !important;
     transform: translateY(-1.5px);
 }
 
 .rv-console-tile.active {
     background: var(--rv-ink) !important;
-    color: var(--rv-surface) !important;
+    color: var(--rv-bg) !important;
     border-color: var(--rv-ink) !important;
+}
+
+#ins-theater-overlay[data-theme="glass"] .rv-console-tile.active {
+    background: rgba(255, 255, 255, 0.88) !important;
+    color: #16181d !important;
 }
 
 .rv-tile-top {
@@ -421,7 +621,7 @@
     font-family: var(--rv-mono);
     font-size: 9.5px;
     letter-spacing: 1px;
-    opacity: 0.62;
+    opacity: 0.65;
 }
 
 .rv-tile-title {
@@ -439,7 +639,6 @@
     text-overflow: ellipsis;
 }
 
-/* 内嵌「手动显影 / 粘贴 HTML」折叠工作台 */
 .rv-composer-drawer {
     display: none;
     background: var(--rv-surface);
@@ -447,7 +646,6 @@
     border-radius: 18px;
     padding: 14px 16px;
     margin-bottom: 12px;
-    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.14);
 }
 
 .rv-composer-drawer.open {
@@ -482,12 +680,18 @@
 .rv-textarea-field {
     width: 100% !important;
     border: 1px solid var(--rv-line-strong) !important;
-    background: var(--rv-bg) !important;
+    background: var(--rv-pill-bg) !important;
     color: var(--rv-ink) !important;
     border-radius: 11px !important;
     padding: 8px 11px !important;
     font-size: 12.5px !important;
     outline: none !important;
+}
+
+.rv-input-field::placeholder,
+.rv-textarea-field::placeholder,
+.rv-search-pill input::placeholder {
+    color: var(--rv-ink-muted) !important;
 }
 
 .rv-textarea-field {
@@ -505,7 +709,6 @@
     gap: 8px;
 }
 
-/* 馆藏遥测状态栏 + 随机漫游抽取按钮 */
 .rv-telemetry-bar {
     display: flex;
     align-items: center;
@@ -563,7 +766,7 @@
 
 .rv-roam-btn:hover {
     background: var(--rv-ink) !important;
-    color: var(--rv-surface) !important;
+    color: var(--rv-bg) !important;
 }
 
 /* ==================== 4. 分区切换与搜索 ==================== */
@@ -600,7 +803,13 @@
 
 .rv-switch-btn.active {
     background: var(--rv-ink) !important;
-    color: var(--rv-surface) !important;
+    color: var(--rv-bg) !important;
+}
+
+#ins-theater-overlay[data-theme="glass"] .rv-switch-btn.active,
+#ins-theater-overlay[data-theme="glass"] .rv-filter-chip.active {
+    background: rgba(255, 255, 255, 0.9) !important;
+    color: #16181d !important;
 }
 
 .rv-search-pill {
@@ -668,10 +877,10 @@
 .rv-filter-chip:hover {
     border-color: var(--rv-ink) !important;
     background: var(--rv-ink) !important;
-    color: var(--rv-surface) !important;
+    color: var(--rv-bg) !important;
 }
 
-/* ==================== 5. 无头像版 · 35mm 胶片编号索引底片卡 ==================== */
+/* ==================== 5. 35mm 胶片编号索引底片卡（无角色头像） ==================== */
 #rv-card-stream {
     display: flex;
     flex-direction: column;
@@ -683,7 +892,7 @@
     border: 1px solid var(--rv-line);
     border-radius: 20px;
     padding: 15px 18px;
-    transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.25s ease;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.025);
     position: relative;
 }
@@ -704,7 +913,6 @@
     cursor: pointer;
 }
 
-/* 纯排版胶片齿孔序号栏（彻底无角色头像） */
 .rv-index-spine {
     width: 38px;
     padding-right: 12px;
@@ -769,7 +977,7 @@
     padding: 1px 7px;
     border-radius: 999px;
     background: var(--rv-ink);
-    color: var(--rv-surface);
+    color: var(--rv-bg);
     letter-spacing: 0.8px;
 }
 
@@ -840,13 +1048,13 @@
 
 .rv-act-pill:hover {
     background: var(--rv-ink) !important;
-    color: var(--rv-surface) !important;
+    color: var(--rv-bg) !important;
 }
 
 .rv-act-del:hover {
-    border-color: rgba(190, 70, 70, 0.3) !important;
-    color: #c94a4a !important;
-    background: rgba(201, 74, 74, 0.08) !important;
+    border-color: rgba(210, 80, 80, 0.35) !important;
+    color: #df5858 !important;
+    background: rgba(223, 88, 88, 0.1) !important;
 }
 
 .rv-sandbox-box {
@@ -869,7 +1077,7 @@
     min-height: 68px;
 }
 
-/* ==================== 6. 底部悬浮状态舱 & 暗房观片窗 ==================== */
+/* ==================== 6. 底部悬浮状态舱 & 观片窗 ==================== */
 .rv-bottom-capsule {
     position: absolute;
     left: 18px;
@@ -877,16 +1085,17 @@
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     height: 46px;
     border-radius: 999px;
-    background: var(--rv-glass-dark);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    color: var(--rv-surface);
+    background: var(--rv-glass-dock);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: var(--rv-dock-ink);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     padding: 0 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
     z-index: 25;
     font-family: var(--rv-mono);
     font-size: 11px;
@@ -902,7 +1111,7 @@
 .rv-cap-badge {
     padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(128, 128, 128, 0.25);
+    background: rgba(128, 128, 128, 0.24);
     font-size: 9.5px;
     letter-spacing: 1px;
 }
@@ -913,22 +1122,22 @@
     text-overflow: ellipsis;
     font-family: var(--rv-sans);
     font-size: 11.5px;
-    opacity: 0.9;
+    opacity: 0.92;
 }
 
 .rv-cap-right {
     letter-spacing: 1px;
     font-size: 10.5px;
-    opacity: 0.75;
+    opacity: 0.78;
     flex-shrink: 0;
 }
 
 .rv-viewer-mask {
     position: absolute;
     inset: 0;
-    background: rgba(10, 10, 10, 0.62);
-    backdrop-filter: blur(10px);
-    z-index: 40;
+    background: rgba(10, 10, 12, 0.62);
+    backdrop-filter: blur(12px);
+    z-index: 50;
     display: none;
     align-items: center;
     justify-content: center;
@@ -944,6 +1153,7 @@
     max-width: 640px;
     max-height: 86%;
     background: var(--rv-surface);
+    backdrop-filter: blur(24px);
     border: 1px solid var(--rv-line-strong);
     border-radius: 24px;
     box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
