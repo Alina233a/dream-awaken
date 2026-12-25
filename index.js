@@ -3,21 +3,41 @@ import { saveSettingsDebounced } from "../../../../script.js";
 
 const extensionName = "dream-awaken";
 
-// 内置高定黑白胶片风 SVG/渐变艺术画报（零外网失败风险，同时支持用户一键上传本地美图替换）
-const DEFAULT_HERO_IMAGE =
-    "https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=1200&q=80";
+// 纯代码生成柔和晨雾渐变 SVG 相纸（不依赖任何他人摄影素材，支持用户随时点击拍立得替换成自己的图）
+const DEFAULT_POLAROID_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9dfd3"/>
+      <stop offset="55%" stop-color="#d5c4b3"/>
+      <stop offset="100%" stop-color="#b8a391"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="300" fill="url(#g)"/>
+  <circle cx="215" cy="88" r="34" fill="#fffaf3" opacity="0.72"/>
+  <circle cx="228" cy="80" r="30" fill="url(#g)"/>
+  <path d="M0 225 Q85 190 165 220 T300 205 L300 300 L0 300 Z" fill="#fffaf3" opacity="0.35"/>
+  <path d="M0 248 Q110 218 205 245 T300 235 L300 300 L0 300 Z" fill="#fffaf3" opacity="0.5"/>
+</svg>`)}`;
 
-const DEFAULT_THUMBS = [
-    "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=300&q=80",
-    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80"
-];
+const LUCID_TEXTS = {
+    deep: "沉梦未觉 · 万籁俱寂的枕边时刻",
+    hazy: "半梦半醒 · 雾气漫过窗棂的余温",
+    lucid: "大梦初醒 · 唯有纸页替你记得昨日"
+};
 
-function formatShortDate(ts) {
-    const d = ts ? new Date(ts) : new Date();
-    return `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+const SCENTS = ["default", "rose", "sage", "amber"];
+function pickScent(tag = "") {
+    let h = 0;
+    for (let i = 0; i < tag.length; i++) h = tag.charCodeAt(i) + ((h << 5) - h);
+    return SCENTS[Math.abs(h) % SCENTS.length];
 }
 
-// 手机 / 电脑视口自适应（手机端 100% 铺满真实可见区，绝不留黑边）
+function formatDreamDate(ts) {
+    const d = ts ? new Date(ts) : new Date();
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function syncDeviceAndViewport() {
     const overlay = document.getElementById("ins-theater-overlay");
     if (!overlay) return;
@@ -36,46 +56,38 @@ function syncDeviceAndViewport() {
 function loadSettings() {
     if (!extension_settings[extensionName]) {
         extension_settings[extensionName] = {
-            heroCover: DEFAULT_HERO_IMAGE,
-            mood: "rain",
-            drops: 3,
+            polaroidImg: DEFAULT_POLAROID_SVG,
+            ambience: "dawn",
+            lucidity: "lucid",
             items: [
                 {
-                    id: "demo-1",
-                    title: "初雪夜与未寄出的信",
-                    tag: "旧日手记",
+                    id: "dream-1",
+                    title: "壁炉松木与热伯爵茶",
+                    tag: "白茶旧梦",
                     charName: "沈清晏",
-                    excerpt: "一年十二个月，我心里一直在下雪。",
-                    thumb: DEFAULT_THUMBS[0],
-                    expanded: true,
+                    open: true,
                     html: `
-                    <div style="padding:18px 20px;background:#faf8f5;border:1px solid #e8e2d9;border-radius:12px;font-family:'PingFang SC',sans-serif;color:#2c2825;">
-                        <div style="display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:1.8px;color:#998f84;margin-bottom:10px;font-family:monospace;">
-                            <span>EP.01 // WINTER LETTER</span><span>23:40 PM</span>
+                    <div style="padding:18px 20px;background:linear-gradient(145deg,#fffdf9,#f6f0e8);border:1px solid #e6ddd2;border-radius:14px;font-family:'PingFang SC',sans-serif;color:#38322e;">
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:1.6px;color:#9e9183;margin-bottom:8px;">
+                            <span>SOMNIUM SLICE · 01</span><span>23:45 PM</span>
                         </div>
-                        <h4 style="margin:0 0 8px;font-family:'Songti SC','Noto Serif SC',serif;font-size:16px;color:#1f1d1b;">巷子口那盏没熄的暖光灯</h4>
-                        <p style="margin:0 0 12px;font-size:13px;line-height:1.85;color:#524c46;">
-                            玻璃窗外落着细碎的雪，壁炉里的松木偶尔发出轻微的爆裂声。点击右上角箭头可唤出「私人借阅凭证」独立精读，所有花哨的 CSS 均在沙盒内纯净渲染。
+                        <h4 style="margin:0 0 8px;font-family:'Songti SC',serif;font-size:16px;color:#26211e;">窗台上的薄雾与书签</h4>
+                        <p style="margin:0 0 10px;font-size:13px;line-height:1.85;color:#574f48;">
+                            松木在壁炉里偶尔发出轻微的声响，茶杯边缘还留着温热的水汽。所有收藏进来的小剧场 HTML 都会在这方独立沙盒画布中舒展，不与酒馆样式互相干扰。
                         </p>
-                        <div style="padding-top:9px;border-top:1px dashed #ded7cd;font-size:11.5px;color:#8c8277;font-family:Georgia,serif;font-style:italic;">
-                            "Every moment has a quiet place to stay."
-                        </div>
                     </div>`,
                     createdAt: Date.now()
                 },
                 {
-                    id: "demo-2",
-                    title: "老派约会之必要",
-                    tag: "手机私聊",
+                    id: "dream-2",
+                    title: "街角便利店的暖光",
+                    tag: "琥珀夜话",
                     charName: "陆星辞",
-                    excerpt: "睡了吗？我在你楼下便利店买热牛奶。",
-                    thumb: DEFAULT_THUMBS[1],
-                    expanded: false,
+                    open: false,
                     html: `
-                    <div style="padding:14px;background:#f3f4f6;border-radius:14px;font-family:-apple-system,'PingFang SC',sans-serif;font-size:13px;">
-                        <div style="text-align:center;font-size:10.5px;color:#9aa0a6;margin-bottom:10px;">SENT · 02:14 AM</div>
-                        <div style="background:#fff;color:#26282c;padding:10px 13px;border-radius:14px 14px 14px 4px;max-width:82%;margin-bottom:8px;box-shadow:0 2px 5px rgba(0,0,0,0.03);">睡了吗？我在你楼下便利店买热牛奶。</div>
-                        <div style="background:#262422;color:#f5f2ed;padding:10px 13px;border-radius:14px 14px 4px 14px;max-width:82%;margin-left:auto;">……窗户没关灯被你看到了？</div>
+                    <div style="padding:14px;background:#f4f2ef;border-radius:14px;font-family:-apple-system,'PingFang SC',sans-serif;font-size:13px;">
+                        <div style="background:#fff;color:#2e2a27;padding:10px 13px;border-radius:14px 14px 14px 4px;max-width:82%;margin-bottom:8px;">刚烤好的热可颂还剩最后一个，给你留着了。</div>
+                        <div style="background:#8e7662;color:#fffdf9;padding:10px 13px;border-radius:14px 14px 4px 14px;max-width:82%;margin-left:auto;">等我五分钟，马上披外套下楼。</div>
                     </div>`,
                     createdAt: Date.now() - 86400000
                 }
@@ -116,111 +128,124 @@ function mountSandboxHtml(iframe, rawHtml) {
     iframe.srcdoc = wrappedDoc;
 }
 
-function openBorrowingSlip(item) {
-    const slip = $("#da-slip-backdrop");
-    $("#da-slip-title").text(item.title || "无题档案");
-    $("#da-slip-meta").text(`${item.charName || "Private"} · LAST RECORD // ${formatShortDate(item.createdAt)}`);
-    const frame = document.getElementById("da-slip-iframe");
-    mountSandboxHtml(frame, item.html);
-    slip.addClass("open");
+let activeTagFilter = "ALL";
+
+function renderTagRibbon(items) {
+    const ribbon = $("#da-scent-ribbon");
+    const tags = Array.from(new Set(items.map(i => i.tag || "日常")));
+    ribbon.empty();
+
+    const allBtn = $(`<button class="da-scent-chip ${activeTagFilter === "ALL" ? "active" : ""}">✦ 全部梦境</button>`);
+    allBtn.on("click", () => {
+        activeTagFilter = "ALL";
+        renderSpecimens($("#ins-search-input").val() || "");
+    });
+    ribbon.append(allBtn);
+
+    tags.forEach(t => {
+        const chip = $(`<button class="da-scent-chip ${activeTagFilter === t ? "active" : ""}"></button>`);
+        chip.text(`# ${t}`);
+        chip.on("click", () => {
+            activeTagFilter = t;
+            renderSpecimens($("#ins-search-input").val() || "");
+        });
+        ribbon.append(chip);
+    });
 }
 
-function renderArchiveList(keyword = "") {
+function renderSpecimens(keyword = "") {
     const settings = loadSettings();
-    const listEl = $("#da-archive-list");
-    const q = keyword.trim().toLowerCase();
     const allItems = settings.items || [];
+    const listEl = $("#da-specimen-list");
+    const q = keyword.trim().toLowerCase();
 
-    const filtered = q
-        ? allItems.filter(i =>
-            (i.title || "").toLowerCase().includes(q) ||
-            (i.tag || "").toLowerCase().includes(q) ||
-            (i.charName || "").toLowerCase().includes(q) ||
-            (i.excerpt || "").toLowerCase().includes(q)
-        )
-        : allItems;
+    $("#da-stat-total").text(String(allItems.length).padStart(2, "0"));
+    const uniqueChars = new Set(allItems.map(i => i.charName).filter(Boolean)).size;
+    $("#da-stat-chars").text(String(uniqueChars || 1).padStart(2, "0"));
 
-    const countStr = String(allItems.length).padStart(2, "0");
-    $("#da-total-index").text(countStr);
-    $("#da-tile-count").text(`${allItems.length} 条记录`);
-    $("#da-footer-index").text(`INDEX / ${countStr}`);
+    renderTagRibbon(allItems);
+
+    const filtered = allItems.filter(item => {
+        const matchTag = activeTagFilter === "ALL" || (item.tag || "日常") === activeTagFilter;
+        const matchQ = !q ||
+            (item.title || "").toLowerCase().includes(q) ||
+            (item.tag || "").toLowerCase().includes(q) ||
+            (item.charName || "").toLowerCase().includes(q);
+        return matchTag && matchQ;
+    });
+
     listEl.empty();
 
     if (!filtered.length) {
-        listEl.html(`<div class="da-empty-box">留白一页，等待被你珍藏的片刻。<br><span style="font-size:12px;">No matching memory in archive.</span></div>`);
+        listEl.html(`
+            <div class="da-empty-state">
+                <div style="font-family:var(--da-serif);font-size:16px;margin-bottom:6px;color:var(--da-ink);">枕边匣尚无此梦</div>
+                <div style="font-size:12.5px;">换一枚香氛书签，或将聊天楼层中心动的小剧场收进这里。</div>
+            </div>`);
         return;
     }
 
-    filtered.forEach((item, idx) => {
-        const serial = String(idx + 1).padStart(2, "0");
-        const isExpanded = Boolean(item.expanded);
-        const thumbContent = item.thumb
-            ? `<img src="${item.thumb}" alt="" onerror="this.remove()" />`
-            : `<span>${(item.charName || "梦").slice(0, 1)}</span>`;
+    filtered.forEach((item, index) => {
+        const dreamNo = `DREAM №.${String(allItems.length - index).padStart(2, "0")}`;
+        const tag = item.tag || "日常";
+        const sealChar = (item.charName || "梦").slice(0, 1);
+        const isOpen = Boolean(item.open);
 
-        const row = $(`
-            <div class="da-archive-item ${isExpanded ? "expanded" : ""}" data-id="${item.id}">
-                <div class="da-archive-row">
-                    <div class="da-serial-col">
-                        <span class="da-serial-num">${serial}</span>
-                        <span class="da-serial-line"></span>
-                        <span class="da-serial-node"></span>
-                    </div>
-                    <div class="da-thumb-frame" title="点击展开/收起画布">
-                        <div class="da-thumb-inner">${thumbContent}</div>
-                    </div>
-                    <div class="da-item-main">
-                        <div class="da-item-title-row">
-                            <span class="da-item-title"></span>
-                            <span class="da-item-tag"></span>
+        const card = $(`
+            <div class="da-specimen-card ${isOpen ? "open" : ""}" data-scent="${pickScent(tag)}">
+                <div class="da-specimen-head">
+                    <div class="da-wax-seal"></div>
+                    <div class="da-specimen-info">
+                        <div class="da-specimen-topline">
+                            <span class="da-dream-no">${dreamNo}</span>
+                            <span class="da-tag-badge"></span>
                         </div>
-                        <div class="da-item-meta">${formatShortDate(item.createdAt)} / <span class="da-char"></span></div>
-                        <div class="da-item-excerpt"></div>
+                        <div class="da-specimen-title"></div>
+                        <div class="da-specimen-sub"></div>
                     </div>
-                    <div class="da-item-ops">
-                        <button class="da-op-btn slip-trigger" title="打开私人借阅凭证">↗</button>
-                        <button class="da-op-btn del" title="移除档案">✕</button>
+                    <div class="da-specimen-tools">
+                        <button class="da-tool-btn lightbox-btn" title="放入显影灯箱精读">⤢</button>
+                        <button class="da-tool-btn danger del-btn" title="抹去此页">✕</button>
                     </div>
                 </div>
-                <div class="da-sandbox-drawer">
+                <div class="da-specimen-canvas-wrap">
                     <iframe class="ins-html-frame" sandbox="allow-same-origin" scrolling="no"></iframe>
                 </div>
             </div>
         `);
 
-        row.find(".da-item-title").text(item.title || "无题之梦");
-        row.find(".da-item-tag").text(item.tag || "私藏");
-        row.find(".da-char").text(item.charName || "最近更新");
-        row.find(".da-item-excerpt").text(item.excerpt || "点击展开检视完整 HTML 剧场排版");
+        card.find(".da-wax-seal").text(sealChar);
+        card.find(".da-tag-badge").text(tag);
+        card.find(".da-specimen-title").text(item.title || "无题旧梦");
+        card.find(".da-specimen-sub").text(`入梦人：${item.charName || "未署名"} · ${formatDreamDate(item.createdAt)}`);
 
-        const iframe = row.find("iframe")[0];
-        if (isExpanded) mountSandboxHtml(iframe, item.html);
+        const iframe = card.find("iframe")[0];
+        if (isOpen) mountSandboxHtml(iframe, item.html);
 
-        // 点击条目或取景框：优雅展开/折叠内嵌沙盒
-        row.find(".da-item-main, .da-thumb-frame").on("click", () => {
-            item.expanded = !item.expanded;
-            row.toggleClass("expanded", item.expanded);
-            if (item.expanded && !iframe.srcdoc) {
-                mountSandboxHtml(iframe, item.html);
-            }
+        card.find(".da-specimen-head").on("click", (e) => {
+            if ($(e.target).closest(".da-specimen-tools").length) return;
+            item.open = !item.open;
+            card.toggleClass("open", item.open);
+            if (item.open && !iframe.srcdoc) mountSandboxHtml(iframe, item.html);
             saveSettingsDebounced();
         });
 
-        // 点击 ↗ 唤出图二同款 Borrowing Slip 借阅卡
-        row.find(".slip-trigger").on("click", (e) => {
+        card.find(".lightbox-btn").on("click", (e) => {
             e.stopPropagation();
-            openBorrowingSlip(item);
+            $("#da-lb-title").text(item.title || "无题旧梦");
+            $("#da-lb-sub").text(`${dreamNo} · ${item.charName || "未署名"}`);
+            mountSandboxHtml(document.getElementById("da-lb-frame"), item.html);
+            $("#da-lightbox").addClass("open");
         });
 
-        // 删除
-        row.find(".del").on("click", (e) => {
+        card.find(".del-btn").on("click", (e) => {
             e.stopPropagation();
             settings.items = settings.items.filter(x => x.id !== item.id);
             saveSettingsDebounced();
-            renderArchiveList($("#ins-search-input").val() || "");
+            renderSpecimens($("#ins-search-input").val() || "");
         });
 
-        listEl.append(row);
+        listEl.append(card);
     });
 }
 
@@ -229,139 +254,121 @@ function injectModal() {
     const settings = loadSettings();
 
     const modalHtml = `
-        <div id="ins-theater-overlay">
-            <div class="da-folio-shell">
-                <!-- 顶部黑曜磨砂胶囊 + 档案路径搜索栏 -->
-                <div class="da-top-bar">
-                    <div class="da-obsidian-banner">
-                        <div class="da-banner-text">
-                            <span>仅供私阅 · 大梦初醒</span>
+        <div id="ins-theater-overlay" data-ambience="${settings.ambience || "dawn"}">
+            <div class="da-atelier-window">
+                <!-- 1. 原创星轨月相顶栏 -->
+                <div class="da-masthead">
+                    <div class="da-brand-cluster">
+                        <div class="da-astrolabe-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                                <circle cx="19" cy="5" r="1.5"/>
+                            </svg>
                         </div>
-                        <div class="da-banner-actions">
-                            <button class="da-top-icon-btn" id="ins-close-modal" title="合上档案册">✕</button>
+                        <div class="da-brand-titles">
+                            <span class="da-main-name">大梦初醒</span>
+                            <span class="da-sub-motto">SOMNIUM ATELIER · 枕边造梦显影局</span>
                         </div>
                     </div>
-                    <div class="da-address-bar">
-                        <span class="da-address-prefix">🔒 folio / dream.archive /</span>
-                        <input type="text" id="ins-search-input" class="da-address-input" placeholder="检索标题、角色或标签..." />
+                    <div class="da-head-controls">
+                        <button class="da-ambience-pill" id="da-ambience-toggle" title="切换晨光纸本 / 夜读暖雾">
+                            <span id="da-ambience-label">${settings.ambience === "dusk" ? "🕯 夜读" : "🌤 晨光"}</span>
+                        </button>
+                        <button class="da-close-circle" id="ins-close-modal" title="合上手账">✕</button>
                     </div>
                 </div>
 
-                <!-- 主杂志滚动区 -->
-                <div class="da-scroll-canvas">
-                    <!-- 1. 主视觉胶片海报卡 -->
-                    <div class="da-hero-card">
-                        <div class="da-hero-visual">
-                            <img id="da-hero-img" class="da-hero-img" src="${settings.heroCover || DEFAULT_HERO_IMAGE}" alt="cover" />
-                            <button class="da-cover-edit-btn" id="da-change-cover">更换画报</button>
-                            <input type="file" id="da-cover-file" accept="image/*" style="display:none;" />
+                <!-- 主手账滚动页 -->
+                <div class="da-journal-scroll">
+                    <!-- 2. 原创和纸胶带拍立得标本夹 -->
+                    <div class="da-polaroid-stage">
+                        <div class="da-polaroid-frame" id="da-polaroid-trigger" title="点击更换你的专属拍立得相纸">
+                            <div class="da-washi-tape"></div>
+                            <div class="da-polaroid-photo">
+                                <img id="da-polaroid-img" src="${settings.polaroidImg || DEFAULT_POLAROID_SVG}" alt="polaroid" />
+                            </div>
+                            <div class="da-polaroid-caption">Tap to develop</div>
+                            <input type="file" id="da-polaroid-file" accept="image/*" style="display:none;" />
                         </div>
-                        <div class="da-hero-meta">
-                            <div class="da-hero-body-row">
-                                <div class="da-hero-left">
-                                    <div class="da-eyebrow">PRIVATE EDITION</div>
-                                    <h2 class="da-hero-title">Dream Awaken.</h2>
-                                    <p class="da-hero-quote">那些值得被保存的片刻与旧梦。</p>
+
+                        <div class="da-prologue-box">
+                            <span class="da-chapter-chip">PROLOGUE · 序章</span>
+                            <h2 class="da-prologue-heading">浮生若梦，醒时留痕</h2>
+                            <p class="da-prologue-verse">把散落在字里行间的吉光片羽，夹进不会褪色的棉纸相册里。</p>
+                            <div class="da-stats-trio">
+                                <div class="da-stat-cell">
+                                    <span class="da-stat-val" id="da-stat-total">00</span>
+                                    <span class="da-stat-key">拾梦切片</span>
                                 </div>
-                                <div class="da-vertical-stamp">仅供私阅</div>
-                            </div>
-                            <div class="da-hero-footer">
-                                <span>EST. 2026 · FOLIO</span>
-                                <span class="da-status-live"><span class="da-pulse-dot"></span>档案室已开启</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. 图四风微气象 & 情绪水滴交互条 -->
-                    <div class="da-widget-strip">
-                        <div class="da-micro-card">
-                            <span class="da-mood-label">MOOD</span>
-                            <div class="da-mood-icons" id="da-mood-group">
-                                <button class="da-mood-btn" data-m="sun">☀</button>
-                                <button class="da-mood-btn" data-m="cloud">☁</button>
-                                <button class="da-mood-btn active" data-m="rain">🌧</button>
-                                <button class="da-mood-btn" data-m="moon">🌙</button>
-                                <button class="da-mood-btn" data-m="snow">❄</button>
-                            </div>
-                            <div class="da-drops" id="da-drops-group" title="点击调节情绪浓度">
-                                <span class="da-drop filled"></span>
-                                <span class="da-drop filled"></span>
-                                <span class="da-drop filled"></span>
-                                <span class="da-drop"></span>
-                                <span class="da-drop"></span>
-                            </div>
-                        </div>
-                        <div class="da-micro-card">
-                            <div class="da-weather-mini">
-                                <span>☁ 14°C · NIGHT</span>
-                                <span class="da-soundwave">· |||l||l| ·</span>
+                                <div class="da-stat-cell">
+                                    <span class="da-stat-val" id="da-stat-chars">01</span>
+                                    <span class="da-stat-key">入梦角色</span>
+                                </div>
+                                <div class="da-stat-cell">
+                                    <span class="da-stat-val">沙盒</span>
+                                    <span class="da-stat-key">纯净显影</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 3. 双栏馆内导航卡 -->
-                    <div class="da-nav-grid">
-                        <button class="da-nav-tile active" data-tab="favorites">
-                            <div class="da-nav-tile-top"><span>📖 阅读书架</span><span>↗</span></div>
-                            <div class="da-nav-tile-sub" id="da-tile-count">0 条记录</div>
-                        </button>
-                        <button class="da-nav-tile" data-tab="worldbook">
-                            <div class="da-nav-tile-top"><span>🗝 世界书剧场</span><span>↗</span></div>
-                            <div class="da-nav-tile-sub">静默生成 · 待启封</div>
-                        </button>
+                    <!-- 3. 原创清醒度调频尺 -->
+                    <div class="da-lucidity-bar">
+                        <div class="da-lucid-left">
+                            <span class="da-lucid-title">清醒刻度</span>
+                            <div class="da-scale-track" id="da-lucid-track">
+                                <button class="da-scale-node ${settings.lucidity === "deep" ? "active" : ""}" data-lv="deep">沉睡</button>
+                                <button class="da-scale-node ${settings.lucidity === "hazy" ? "active" : ""}" data-lv="hazy">微醺</button>
+                                <button class="da-scale-node ${(!settings.lucidity || settings.lucidity === "lucid") ? "active" : ""}" data-lv="lucid">初醒</button>
+                            </div>
+                        </div>
+                        <span class="da-lucid-whisper" id="da-lucid-whisper">${LUCID_TEXTS[settings.lucidity || "lucid"]}</span>
                     </div>
 
-                    <!-- 4A. 档案索引列表 -->
+                    <!-- 4. 分区胶囊与搜索框 -->
+                    <div class="da-control-deck">
+                        <div class="da-mode-tabs">
+                            <button class="da-tab-pill active" data-tab="favorites">🔖 枕边标本匣</button>
+                            <button class="da-tab-pill" data-tab="worldbook">✨ 织梦工坊（世界书）</button>
+                        </div>
+                        <div class="da-feather-search" id="da-search-wrap">
+                            <span class="da-feather-icon">⌕</span>
+                            <input type="text" id="ins-search-input" placeholder="寻觅梦境标题或入梦人..." />
+                        </div>
+                    </div>
+
+                    <!-- 5A. 标本列表与香氛丝带筛 -->
                     <div id="ins-tab-favorites">
-                        <div class="da-section-head">
-                            <span class="da-section-title">档案索引</span>
-                            <span class="da-section-index" id="da-total-index">00</span>
-                        </div>
-                        <div id="da-archive-list"></div>
-                        <div class="da-colophon">
-                            <span id="da-footer-index" style="font-style:normal;font-family:var(--da-mono);font-size:11px;">INDEX / 00</span>
-                            <span>For your eyes only.</span>
-                        </div>
+                        <div class="da-scent-ribbon" id="da-scent-ribbon"></div>
+                        <div id="da-specimen-list"></div>
                     </div>
 
-                    <!-- 4B. 世界书静默剧场占位 -->
+                    <!-- 5B. 世界书织梦工坊占位 -->
                     <div id="ins-tab-worldbook" style="display:none;">
-                        <div class="da-section-head">
-                            <span class="da-section-title">私人暗藏 · 世界书</span>
-                            <span class="da-section-index">LOREBOOK</span>
-                        </div>
-                        <div class="da-empty-box">
-                            留一页空白，等待静默生成的番外剧场。<br>
-                            <span style="font-size:12px;">下一步将直接读取酒馆世界书条目，不污染主聊天楼层。</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 5. 私人借阅凭证二级精读窗 (Borrowing Slip) -->
-                <div class="da-slip-backdrop" id="da-slip-backdrop">
-                    <div class="da-slip-modal">
-                        <div class="da-slip-head">
-                            <span>BORROWING PASS // PRIVATE ARCHIVE</span>
-                            <button class="da-op-btn" id="da-slip-close">✕</button>
-                        </div>
-                        <div class="da-slip-body">
-                            <h3 class="da-slip-heading" id="da-slip-title">Borrowing slip.</h3>
-                            <div class="da-slip-sub" id="da-slip-meta">私人档案 · 借阅凭证</div>
-                            <div class="da-slip-stage">
-                                <iframe id="da-slip-iframe" class="ins-html-frame" sandbox="allow-same-origin" scrolling="no"></iframe>
+                        <div class="da-empty-state">
+                            <div style="font-family:var(--da-serif);font-size:16px;margin-bottom:6px;color:var(--da-ink);">织梦工坊 · 待启封</div>
+                            <div style="font-size:12.5px;line-height:1.75;">
+                                即将接入酒馆世界书（Lorebook）静默生成接口：<br>
+                                选定条目后直接在匣内显影番外 HTML，不占用主聊天楼层。
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 6. 底部悬浮黑胶迷你氛围栏 -->
-                <div class="da-floating-dock playing" id="da-floating-dock">
-                    <div class="da-disc-avatar">夢</div>
-                    <div class="da-dock-text">
-                        <span>Nocturne in D Minor · 记忆下起了雨</span>
-                        <span class="da-dock-sub">Dream Vinyl</span>
+                <!-- 6. 原创梦境显影灯箱 -->
+                <div class="da-lightbox" id="da-lightbox">
+                    <div class="da-lightbox-sheet">
+                        <div class="da-lightbox-bar">
+                            <div>
+                                <div style="font-family:var(--da-serif);font-size:16px;font-weight:600;" id="da-lb-title"></div>
+                                <div style="font-size:11px;color:var(--da-ink-light);" id="da-lb-sub"></div>
+                            </div>
+                            <button class="da-close-circle" id="da-lb-close">✕</button>
+                        </div>
+                        <div class="da-lightbox-body">
+                            <iframe id="da-lb-frame" class="ins-html-frame" sandbox="allow-same-origin" scrolling="no"></iframe>
+                        </div>
                     </div>
-                    <button class="da-dock-play" id="da-dock-toggle" title="切换黑胶旋转">❚❚</button>
                 </div>
             </div>
         </div>
@@ -381,61 +388,60 @@ function injectModal() {
         if (e.target === this) closeModal();
     });
 
-    // 一键上传你自己的本地美图作为主视觉胶片画报
-    $("#da-change-cover").on("click", () => $("#da-cover-file").trigger("click"));
-    $("#da-cover-file").on("change", function (e) {
+    // 晨光 / 夜读双氛围切换
+    $("#da-ambience-toggle").on("click", () => {
+        const next = settings.ambience === "dusk" ? "dawn" : "dusk";
+        settings.ambience = next;
+        $("#ins-theater-overlay").attr("data-ambience", next);
+        $("#da-ambience-label").text(next === "dusk" ? "🕯 夜读" : "🌤 晨光");
+        saveSettingsDebounced();
+    });
+
+    // 拍立得相纸自由换图
+    $("#da-polaroid-trigger").on("click", (e) => {
+        if (e.target.id === "da-polaroid-file") return;
+        $("#da-polaroid-file").trigger("click");
+    });
+    $("#da-polaroid-file").on("change", function (e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
-            const dataUrl = ev.target.result;
-            $("#da-hero-img").attr("src", dataUrl);
-            settings.heroCover = dataUrl;
+            $("#da-polaroid-img").attr("src", ev.target.result);
+            settings.polaroidImg = ev.target.result;
             saveSettingsDebounced();
         };
         reader.readAsDataURL(file);
     });
 
-    // Mood 气象切换 & 水滴浓度点击交互
-    $("#da-mood-group").on("click", ".da-mood-btn", function () {
-        $(".da-mood-btn").removeClass("active");
+    // 清醒刻度交互
+    $("#da-lucid-track").on("click", ".da-scale-node", function () {
+        $(".da-scale-node").removeClass("active");
         $(this).addClass("active");
-        settings.mood = $(this).data("m");
+        const lv = $(this).data("lv");
+        settings.lucidity = lv;
+        $("#da-lucid-whisper").text(LUCID_TEXTS[lv]);
         saveSettingsDebounced();
     });
 
-    $("#da-drops-group").on("click", function () {
-        settings.drops = ((settings.drops || 3) % 5) + 1;
-        $(this).find(".da-drop").each((i, el) => {
-            $(el).toggleClass("filled", i < settings.drops);
-        });
-        saveSettingsDebounced();
-    });
-
-    // 底部黑胶旋转开关
-    $("#da-dock-toggle").on("click", function () {
-        const dock = $("#da-floating-dock");
-        dock.toggleClass("playing");
-        $(this).text(dock.hasClass("playing") ? "❚❚" : "▶");
-    });
-
-    // 借阅凭证关闭
-    $("#da-slip-close").on("click", () => $("#da-slip-backdrop").removeClass("open"));
-    $("#da-slip-backdrop").on("click", function (e) {
-        if (e.target === this) $(this).removeClass("open");
-    });
-
-    // 分区切换
-    $(".da-nav-tile").on("click", function () {
-        $(".da-nav-tile").removeClass("active");
+    // Tab 切换
+    $(".da-tab-pill").on("click", function () {
+        $(".da-tab-pill").removeClass("active");
         $(this).addClass("active");
         const tab = $(this).data("tab");
         $("#ins-tab-favorites").toggle(tab === "favorites");
+        $("#da-search-wrap").toggle(tab === "favorites");
         $("#ins-tab-worldbook").toggle(tab === "worldbook");
     });
 
+    // 灯箱关闭
+    $("#da-lb-close").on("click", () => $("#da-lightbox").removeClass("open"));
+    $("#da-lightbox").on("click", function (e) {
+        if (e.target === this) $(this).removeClass("open");
+    });
+
     $("#ins-search-input").on("input", function () {
-        renderArchiveList($(this).val());
+        renderSpecimens($(this).val());
     });
 }
 
@@ -469,7 +475,8 @@ jQuery(async () => {
     const openDreamAwaken = () => {
         syncDeviceAndViewport();
         $("#ins-search-input").val("");
-        renderArchiveList();
+        activeTagFilter = "ALL";
+        renderSpecimens();
         $("#ins-theater-overlay").addClass("active");
     };
 
