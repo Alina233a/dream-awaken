@@ -357,8 +357,8 @@ function injectModal() {
                 <!-- 1. 顶部清雅文艺眉栏 + 四态主题展开选单 -->
                 <div class="rv-topbar">
                     <div class="rv-literary-left">
-                        <span class="rv-poetic-badge">✦ 拾梦手记</span>
-                        <span class="rv-poetic-motto">浮生半日 · 梦醒留白</span>
+                        <span class="rv-poetic-badge">✦ 大梦初醒</span>
+                        <span class="rv-poetic-motto">浮生若梦 · 醒时留白</span>
                     </div>
                     <div class="rv-top-actions">
                         <div class="rv-theme-dropdown-wrap" id="rv-theme-wrap">
