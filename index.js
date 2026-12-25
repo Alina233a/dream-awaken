@@ -118,6 +118,7 @@ jQuery(async () => {
     loadSettings();
     injectModal();
 
+    // 1. 保留在顶部“扩展(积木)”面板里的入口
     const settingsHtml = `
         <div class="ins-theater-ext-settings">
             <div class="inline-drawer">
@@ -132,8 +133,25 @@ jQuery(async () => {
         </div>`;
     $("#extensions_settings").append(settingsHtml);
 
-    $("#ins-open-btn").on("click", () => {
+    // 2. 把入口加到聊天框左下角的“魔法棒(#extensionsMenu)”菜单里
+    const menuHtml = `
+        <div id="ins-magic-menu-item" class="list-group-item flex-container flexGap5 interactable" title="打开 大梦初醒">
+            <div class="fa-fw fa-solid fa-moon extensionsMenuExtensionButton"></div>
+            <span>大梦初醒</span>
+        </div>`;
+    $("#extensionsMenu").append(menuHtml);
+
+    // 绑定打开弹窗的通用函数
+    const openDreamAwaken = () => {
         renderCards();
         $("#ins-theater-overlay").addClass("active");
+    };
+
+    // 两个入口都绑定点击事件
+    $("#ins-open-btn").on("click", openDreamAwaken);
+    $("#ins-magic-menu-item").on("click", function () {
+        // 点击后自动收起魔法棒菜单
+        $("#extensionsMenu").hide();
+        openDreamAwaken();
     });
 });
