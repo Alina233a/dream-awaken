@@ -3,7 +3,6 @@ import { saveSettingsDebounced } from "../../../../script.js";
 
 const extensionName = "dream-awaken";
 
-// 根据标签名自动映射莫兰迪色系胶囊
 const MORANDI_TONES = ["oat", "rose", "sage", "mist", "lilac"];
 function getTagTone(tag = "") {
     let hash = 0;
@@ -13,17 +12,33 @@ function getTagTone(tag = "") {
     return MORANDI_TONES[Math.abs(hash) % MORANDI_TONES.length];
 }
 
-// 格式化为手账感日期 (YYYY.MM.DD)
 function formatEditorialDate(ts) {
     if (!ts) return "2026.01.01";
     const d = new Date(ts);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${yyyy}.${mm}.${dd}`;
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// 初始化默认配置（内置一张真正有 Ins 手账质感的示例卡片）
+// 检测当前是手机还是电脑，并实时同步手机端真实可见区域高度（排除浏览器上下工具栏与软键盘遮挡）
+function syncDeviceAndViewport() {
+    const overlay = document.getElementById("ins-theater-overlay");
+    if (!overlay) return;
+
+    const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const narrowScreen = window.innerWidth <= 768;
+
+    // 窄屏，或带触屏特征且屏幕宽度不超过平板竖屏时，判定为手机端布局
+    const isMobile = narrowScreen || ((uaMobile || coarsePointer) && window.innerWidth <= 900);
+    overlay.setAttribute("data-device", isMobile ? "mobile" : "desktop");
+
+    const vv = window.visualViewport;
+    const visibleHeight = vv ? vv.height : window.innerHeight;
+    const offsetTop = vv ? vv.offsetTop : 0;
+
+    overlay.style.setProperty("--da-vv-height", `${Math.round(visibleHeight)}px`);
+    overlay.style.setProperty("--da-vv-top", `${Math.round(offsetTop)}px`);
+}
+
 function loadSettings() {
     if (!extension_settings[extensionName]) {
         extension_settings[extensionName] = {
@@ -34,14 +49,14 @@ function loadSettings() {
                     tag: "旧日手记",
                     charName: "Dream Awaken",
                     html: `
-                    <div style="padding:22px 24px;background:linear-gradient(145deg,#fffdfa 0%,#f7f2eb 100%);border:1px solid #ebe3d8;border-radius:14px;font-family:'PingFang SC','Hiragino Sans GB',sans-serif;color:#463f3a;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                            <span style="font-size:11px;letter-spacing:2px;color:#a6988a;text-transform:uppercase;">SCENE FRAGMENT · 01</span>
+                    <div style="padding:18px 20px;background:linear-gradient(145deg,#fffdfa 0%,#f7f2eb 100%);border:1px solid #ebe3d8;border-radius:14px;font-family:'PingFang SC','Hiragino Sans GB',sans-serif;color:#463f3a;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+                            <span style="font-size:11px;letter-spacing:1.8px;color:#a6988a;text-transform:uppercase;">SCENE FRAGMENT · 01</span>
                             <span style="font-size:11px;color:#b2a597;">23:40 PM</span>
                         </div>
-                        <h4 style="margin:0 0 10px 0;font-family:'Songti SC','Noto Serif SC',serif;font-size:17px;font-weight:600;color:#2e2925;letter-spacing:0.5px;">窗台上的雾气与未寄出的信</h4>
-                        <p style="margin:0 0 14px 0;font-size:13.5px;line-height:1.85;color:#5c534c;">
-                            玻璃窗外落着细碎的雪，壁炉里的松木偶尔发出轻微的爆裂声。这张卡片运行在独立的 <b>iframe 沙盒画布</b> 中——无论多么花哨的剧场 CSS 排版，都会在这里原汁原味地舒展，不惊扰酒馆原本的界面。
+                        <h4 style="margin:0 0 8px 0;font-family:'Songti SC','Noto Serif SC',serif;font-size:16.5px;font-weight:600;color:#2e2925;">窗台上的雾气与未寄出的信</h4>
+                        <p style="margin:0 0 12px 0;font-size:13.5px;line-height:1.8;color:#5c534c;">
+                            玻璃窗外落着细碎的雪，壁炉里的松木偶尔发出轻微的爆裂声。无论在电脑宽屏还是手机掌心浏览，沙盒画布都会自动贴合你当前可见的屏幕尺寸。
                         </p>
                         <div style="padding-top:10px;border-top:1px dashed #e2d9ce;font-size:12px;color:#998b7d;font-style:italic;">
                             “大梦初醒时，唯有纸页替你记得当时的温度。”
@@ -55,19 +70,26 @@ function loadSettings() {
     return extension_settings[extensionName];
 }
 
-// 为沙盒 iframe 包装零边距样式并自动撑开高度，彻底告别丑陋的双层滚动条
+// 沙盒渲染：支持手机窄屏防横向撑爆 + 屏幕尺寸变化时自动重算卡片高度
 function mountSandboxHtml(iframe, rawHtml) {
     const wrappedDoc = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
         margin: 0;
         padding: 0;
+        width: 100%;
         background: transparent;
-        overflow-x: hidden;
+        overflow-x: auto;
+        overflow-y: hidden;
+        word-break: break-word;
+        -webkit-text-size-adjust: 100%;
     }
+    img, video, table { max-width: 100% !important; }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-thumb { background: rgba(150,135,120,0.25); border-radius: 99px; }
 </style>
@@ -78,24 +100,25 @@ function mountSandboxHtml(iframe, rawHtml) {
     iframe.onload = () => {
         try {
             const doc = iframe.contentDocument || iframe.contentWindow.document;
-            if (!doc) return;
+            if (!doc || !doc.body) return;
             const updateHeight = () => {
-                const h = Math.max(
-                    doc.documentElement.scrollHeight,
-                    doc.body ? doc.body.scrollHeight : 0
-                );
-                if (h > 0) iframe.style.height = `${Math.min(h + 4, 680)}px`;
+                const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+                if (h > 0) iframe.style.height = `${h + 4}px`;
             };
             updateHeight();
             setTimeout(updateHeight, 120);
+
+            if (window.ResizeObserver) {
+                const ro = new ResizeObserver(() => updateHeight());
+                ro.observe(doc.body);
+            }
         } catch (err) {
-            // 若遇到跨域资源则退回默认最小高度
+            // 跨域兜底
         }
     };
     iframe.srcdoc = wrappedDoc;
 }
 
-// 渲染卡片列表（支持关键词与标签即时过滤）
 function renderCards(keyword = "") {
     const settings = loadSettings();
     const listEl = $("#ins-card-list");
@@ -159,18 +182,16 @@ function renderCards(keyword = "") {
                     </div>
                 </div>
                 <div class="ins-frame-stage">
-                    <iframe class="ins-html-frame" sandbox="allow-same-origin" scrolling="auto"></iframe>
+                    <iframe class="ins-html-frame" sandbox="allow-same-origin" scrolling="no"></iframe>
                 </div>
             </div>
         `);
 
-        // 使用 text() 安全注入标题与标签，防止特殊符号破坏 DOM
         card.find(".ins-tag").text(tagText);
         card.find(".ins-card-title").text(item.title || "无题之梦");
         card.find(".ins-char-name").text(charLabel);
 
-        const iframe = card.find("iframe")[0];
-        mountSandboxHtml(iframe, item.html);
+        mountSandboxHtml(card.find("iframe")[0], item.html);
         listEl.append(card);
     });
 
@@ -183,18 +204,18 @@ function renderCards(keyword = "") {
     });
 }
 
-// 注入 Ins 杂志风主弹窗
 function injectModal() {
     if ($("#ins-theater-overlay").length) return;
 
     const modalHtml = `
         <div id="ins-theater-overlay">
             <div class="ins-modal">
+                <div class="ins-mobile-grabber"></div>
                 <div class="ins-top-shell">
                     <div class="ins-header">
                         <div class="ins-brand">
                             <div class="ins-moon-badge">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
                                     <path d="M19 3v4"/><path d="M21 5h-4"/>
                                 </svg>
@@ -253,6 +274,14 @@ function injectModal() {
     `;
     $("body").append(modalHtml);
 
+    syncDeviceAndViewport();
+    window.addEventListener("resize", syncDeviceAndViewport);
+    window.addEventListener("orientationchange", syncDeviceAndViewport);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncDeviceAndViewport);
+        window.visualViewport.addEventListener("scroll", syncDeviceAndViewport);
+    }
+
     const closeModal = () => $("#ins-theater-overlay").removeClass("active");
 
     $("#ins-close-modal").on("click", closeModal);
@@ -260,14 +289,12 @@ function injectModal() {
         if (e.target === this) closeModal();
     });
 
-    // 支持按 ESC 优雅关闭
     $(document).on("keydown.dreamAwaken", function (e) {
         if (e.key === "Escape" && $("#ins-theater-overlay").hasClass("active")) {
             closeModal();
         }
     });
 
-    // 切换分段导航
     $(".ins-tab-btn").on("click", function () {
         $(".ins-tab-btn").removeClass("active");
         $(this).addClass("active");
@@ -277,7 +304,6 @@ function injectModal() {
         $("#ins-tab-worldbook").toggle(tab === "worldbook");
     });
 
-    // 实时搜索过滤
     $("#ins-search-input").on("input", function () {
         renderCards($(this).val());
     });
@@ -287,7 +313,6 @@ jQuery(async () => {
     loadSettings();
     injectModal();
 
-    // 1. 顶部“扩展(积木)”面板折叠入口
     if (!$(".ins-theater-ext-settings").length) {
         const settingsHtml = `
             <div class="ins-theater-ext-settings">
@@ -304,7 +329,6 @@ jQuery(async () => {
         $("#extensions_settings").append(settingsHtml);
     }
 
-    // 2. 聊天框左下角“魔法棒(#extensionsMenu)”菜单入口
     if (!$("#ins-magic-menu-item").length) {
         const menuHtml = `
             <div id="ins-magic-menu-item" class="list-group-item flex-container flexGap5 interactable" title="打开 大梦初醒">
@@ -315,6 +339,7 @@ jQuery(async () => {
     }
 
     const openDreamAwaken = () => {
+        syncDeviceAndViewport();
         $("#ins-search-input").val("");
         renderCards();
         $("#ins-theater-overlay").addClass("active");
