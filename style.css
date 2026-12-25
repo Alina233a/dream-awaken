@@ -1231,3 +1231,83 @@
         border: none;
     }
 }
+
+/* ================= 对称与对齐精修补丁 ================= */
+
+/* 1. 顶栏与内容区上下左右留白完全对称 (统一 20px 左右边距，顶栏上下各 14px) */
+.rv-topbar {
+    padding: 14px 20px !important;
+}
+.rv-literary-left {
+    display: flex;
+    align-items: center;
+}
+.rv-poetic-badge,
+.rv-mini-pill-btn,
+.rv-icon-circle {
+    height: 30px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* 2. 下拉菜单四边等距 (padding: 6px)，圆角与内部胶囊形成完美同心圆 (18px 外框 - 6px 边距 = 12px 内胶囊) */
+.rv-theme-menu {
+    right: 0 !important;
+    top: calc(100% + 8px) !important;
+    width: 164px !important;
+    padding: 6px !important;
+    border-radius: 18px !important;
+    gap: 4px !important;
+}
+
+.rv-theme-option {
+    height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+/* 3. 强制菜单左侧图标占固定 18px 居中格子，四个中文字像尺子量过一样垂直对齐 */
+.rv-opt-left {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+}
+
+.rv-opt-left > span:first-child {
+    width: 18px !important;
+    height: 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 13px !important;
+    flex-shrink: 0 !important;
+}
+
+.rv-opt-check {
+    width: 16px !important;
+    text-align: right !important;
+    font-size: 12px !important;
+}
+
+/* 4. 修正切换栏与搜索框高度一致 (统一 34px)，卡片左右内边距绝对对称 */
+.rv-switch-group {
+    height: 34px !important;
+    align-items: center !important;
+}
+.rv-switch-btn {
+    height: 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.rv-search-pill input {
+    height: 34px !important;
+}
+.rv-film-card {
+    padding: 16px 18px !important;
+}
