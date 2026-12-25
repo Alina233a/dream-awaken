@@ -3,12 +3,52 @@ import { saveSettingsDebounced } from "../../../../script.js";
 
 const extensionName = "dream-awaken";
 
-const DEFAULT_HERO_BG =
-    "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80";
+// 日间 / 夜间 / 液态玻璃 / 跟随酒馆 各自拥有专属氛围画报（支持分主题独立换图！）
+const DEFAULT_HERO_BGS = {
+    day:    "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80", // 日间：明亮清透晨光白纱窗景
+    night:  "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80", // 夜间：深邃暗夜银盐古堡
+    glass:  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80", // 液态玻璃：清冷水波雾海光影
+    tavern: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80"  // 跟随酒馆：星夜雾山空镜
+};
+
+const THEME_META = {
+    day:    { icon: "☀", label: "日间纸本", short: "☀ 日间" },
+    night:  { icon: "☾", label: "夜间银盐", short: "☾ 夜间" },
+    glass:  { icon: "🫧", label: "液态玻璃", short: "🫧 液态玻璃" },
+    tavern: { icon: "🎨", label: "跟随酒馆", short: "🎨 跟随酒馆" }
+};
 
 function formatCodeDate(ts) {
     const d = ts ? new Date(ts) : new Date();
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// Canvas 自动轻量压缩上传底图（控制在 ~80KB 内，彻底防止撑爆酒馆 settings.json）
+function compressImageFile(file, maxWidth = 1200, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+                let w = img.width;
+                let h = img.height;
+                if (w > maxWidth) {
+                    h = Math.round((h * maxWidth) / w);
+                    w = maxWidth;
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
 }
 
 function syncDeviceAndViewport() {
@@ -29,8 +69,8 @@ function syncDeviceAndViewport() {
 function loadSettings() {
     if (!extension_settings[extensionName]) {
         extension_settings[extensionName] = {
-            theme: "noir",
-            heroBg: DEFAULT_HERO_BG,
+            theme: "night",
+            heroBgs: { ...DEFAULT_HERO_BGS },
             sortOrder: "newest",
             items: [
                 {
@@ -50,7 +90,7 @@ function loadSettings() {
                             耳机里漏出一点微弱的钢琴尾音，大衣领口挡住从铁轨尽头吹来的穿堂风。所有收藏进来的 HTML 剧场，都在独立沙盒里无损显影。
                         </p>
                         <div style="padding-top:9px;border-top:1px dashed rgba(255,255,255,0.14);display:flex;justify-content:space-between;font-family:monospace;font-size:10.5px;color:#8e8c85;">
-                            <span>ISOLATED SANDBOX</span><span>REVERIE ARCHIVE</span>
+                            <span>ISOLATED SANDBOX</span><span>DREAM AWAKEN</span>
                         </div>
                     </div>`,
                     createdAt: Date.now()
@@ -66,14 +106,40 @@ function loadSettings() {
                     <div style="padding:15px;background:#f5f5f3;border:1px solid #e2e1dc;border-radius:14px;font-family:-apple-system,'PingFang SC',sans-serif;font-size:13px;color:#1b1b1a;">
                         <div style="font-family:monospace;font-size:10px;color:#8b8982;margin-bottom:10px;text-align:center;">RECORDING · 00:47" · |||l||l|l||</div>
                         <div style="background:#ffffff;padding:10px 13px;border-radius:13px 13px 13px 3px;max-width:84%;margin-bottom:8px;border:1px solid #e7e6e1;">刚才做了个梦，醒来第一反应是把这段对话留下来。</div>
-                        <div style="background:#181817;color:#f5f4f0;padding:10px 13px;border-radius:13px 13px 3px 13px;max-width:84%;margin-left:auto;">已经收进暗房底片匣了。</div>
+                        <div style="background:#181817;color:#f5f4f0;padding:10px 13px;border-radius:13px 13px 3px 13px;max-width:84%;margin-left:auto;">已经收进拾光匣了。</div>
                     </div>`,
                     createdAt: Date.now() - 86400000
                 }
             ]
         };
     }
-    return extension_settings[extensionName];
+    const s = extension_settings[extensionName];
+    // 兼容旧版配置迁移
+    if (s.theme === "noir") s.theme = "night";
+    if (s.theme === "mist") s.theme = "day";
+    if (!THEME_META[s.theme]) s.theme = "night";
+    if (!s.heroBgs) {
+        s.heroBgs = { ...DEFAULT_HERO_BGS };
+        if (s.heroBg) s.heroBgs.night = s.heroBg;
+    }
+    return s;
+}
+
+function getHeroForTheme(settings, themeKey) {
+    return (settings.heroBgs && settings.heroBgs[themeKey]) || DEFAULT_HERO_BGS[themeKey] || DEFAULT_HERO_BGS.day;
+}
+
+function applyTheme(themeKey) {
+    const settings = loadSettings();
+    const validKey = THEME_META[themeKey] ? themeKey : "day";
+    settings.theme = validKey;
+
+    $("#ins-theater-overlay").attr("data-theme", validKey);
+    $("#rv-theme-txt").text(THEME_META[validKey].short);
+    $("#rv-hero-img").attr("src", getHeroForTheme(settings, validKey));
+
+    $(".rv-theme-option").removeClass("selected");
+    $(`.rv-theme-option[data-t="${validKey}"]`).addClass("selected");
 }
 
 function mountSandboxHtml(iframe, rawHtml) {
@@ -146,7 +212,6 @@ function renderStream(keyword = "") {
     const listEl = $("#rv-card-stream");
     const q = keyword.trim().toLowerCase();
 
-    // 统计面板更新
     const totalStr = String(rawItems.length).padStart(2, "0");
     const tagCountStr = String(new Set(rawItems.map(i => i.tag || "未分类")).size).padStart(2, "0");
     const pinCountStr = String(rawItems.filter(i => i.pinned).length).padStart(2, "0");
@@ -163,7 +228,6 @@ function renderStream(keyword = "") {
 
     renderFilterChips(rawItems);
 
-    // 置顶优先 + 时间排序
     const sorted = [...rawItems].sort((a, b) => {
         if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
         return settings.sortOrder === "oldest"
@@ -183,7 +247,7 @@ function renderStream(keyword = "") {
     listEl.empty();
 
     if (!filtered.length) {
-        listEl.html(`<div class="rv-empty">暗房尚无匹配的银盐切片。<br><span style="font-size:11.5px;font-family:var(--rv-mono);">NO MATCHING FRAME IN VAULT</span></div>`);
+        listEl.html(`<div class="rv-empty">尚无匹配的梦境切片。<br><span style="font-size:11.5px;font-family:var(--rv-mono);">NO MATCHING FRAME IN VAULT</span></div>`);
         return;
     }
 
@@ -191,7 +255,7 @@ function renderStream(keyword = "") {
         const serialNum = String(idx + 1).padStart(2, "0");
         const code = `FRAME.${String(rawItems.length - idx).padStart(3, "0")}`;
         const isExp = Boolean(item.expanded);
-        const noteLabel = item.sourceNote || item.charName || "HTML FRAGMENT";
+        const noteLabel = item.sourceNote || "HTML FRAGMENT";
 
         const card = $(`
             <div class="rv-film-card ${isExp ? "expanded" : ""} ${item.pinned ? "pinned" : ""}">
@@ -216,7 +280,7 @@ function renderStream(keyword = "") {
                     <div class="rv-card-actions">
                         <button class="rv-act-icon pin-btn ${item.pinned ? "starred" : ""}" title="星标置顶">${item.pinned ? "★" : "☆"}</button>
                         <button class="rv-act-icon edit-btn" title="编辑底片">✎</button>
-                        <button class="rv-act-pill view-btn" title="暗房全幅精读">▶ 显影</button>
+                        <button class="rv-act-pill view-btn" title="全幅精读">▶ 显影</button>
                         <button class="rv-act-icon rv-act-del del-btn" title="移除底片">✕</button>
                     </div>
                 </div>
@@ -278,28 +342,42 @@ function renderStream(keyword = "") {
 function injectModal() {
     if ($("#ins-theater-overlay").length) return;
     const settings = loadSettings();
+    const curTheme = settings.theme || "night";
+
+    const themeOptionsHtml = Object.entries(THEME_META).map(([k, v]) => `
+        <button class="rv-theme-option ${k === curTheme ? "selected" : ""}" data-t="${k}">
+            <span class="rv-opt-left"><span>${v.icon}</span><span>${v.label}</span></span>
+            <span class="rv-opt-check">✓</span>
+        </button>
+    `).join("");
 
     const modalHtml = `
-        <div id="ins-theater-overlay" data-theme="${settings.theme || "noir"}">
+        <div id="ins-theater-overlay" data-theme="${curTheme}">
             <div class="rv-frame">
-                <!-- 1. 顶部精密状态栏 -->
+                <!-- 1. 顶部清雅文艺眉栏 + 四态主题展开选单 -->
                 <div class="rv-topbar">
-                    <div class="rv-signal-left">
-                        <span class="rv-live-pill"><span class="rv-live-dot"></span>DARKROOM</span>
-                        <span class="rv-coord-text">31°14'N · DREAM AWAKEN</span>
+                    <div class="rv-literary-left">
+                        <span class="rv-poetic-badge">✦ 拾梦手记</span>
+                        <span class="rv-poetic-motto">浮生半日 · 梦醒留白</span>
                     </div>
                     <div class="rv-top-actions">
-                        <button class="rv-mini-pill-btn" id="rv-theme-btn" title="切换冷雾白昼 / 暗夜银盐">
-                            <span id="rv-theme-txt">${settings.theme === "noir" ? "◐ NOIR" : "◑ MIST"}</span>
-                        </button>
+                        <div class="rv-theme-dropdown-wrap" id="rv-theme-wrap">
+                            <button class="rv-mini-pill-btn" id="rv-theme-trigger" title="选择界面视觉主题">
+                                <span id="rv-theme-txt">${THEME_META[curTheme].short}</span>
+                                <span class="rv-theme-caret">▾</span>
+                            </button>
+                            <div class="rv-theme-menu" id="rv-theme-menu">
+                                ${themeOptionsHtml}
+                            </div>
+                        </div>
                         <button class="rv-icon-circle" id="ins-close-modal" title="关闭">✕</button>
                     </div>
                 </div>
 
                 <div class="rv-scroll">
-                    <!-- 2. 银盐主视觉画报 -->
+                    <!-- 2. 分主题独立氛围画报 -->
                     <div class="rv-editorial-hero">
-                        <img id="rv-hero-img" class="rv-hero-backdrop" src="${settings.heroBg || DEFAULT_HERO_BG}" alt="" />
+                        <img id="rv-hero-img" class="rv-hero-backdrop" src="${getHeroForTheme(settings, curTheme)}" alt="" />
                         <div class="rv-hero-vignette"></div>
                         <svg class="rv-astrolabe-watermark" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
                             <circle cx="100" cy="100" r="82" stroke-dasharray="3 3"/>
@@ -312,8 +390,8 @@ function injectModal() {
 
                         <div class="rv-hero-inner">
                             <div class="rv-hero-toprow">
-                                <span class="rv-serial-tag">SILVER HALIDE // OBSERVATORY</span>
-                                <button class="rv-upload-chip" id="rv-change-bg">更换银盐底图</button>
+                                <span class="rv-serial-tag">MEMORY FOLIO // 拾光典藏</span>
+                                <button class="rv-upload-chip" id="rv-change-bg">更换本主题底图</button>
                                 <input type="file" id="rv-bg-file" accept="image/*" style="display:none;" />
                             </div>
 
@@ -323,7 +401,7 @@ function injectModal() {
                                     <span class="rv-cn-title">大梦初醒</span>
                                     <span class="rv-hz-meta">// ARCHIVE EDITION</span>
                                 </div>
-                                <p class="rv-poetic-line">所有未曾惊动白昼的吉光片羽，都在这卷银盐底片里静默显影。</p>
+                                <p class="rv-poetic-line">所有未曾惊动白昼的吉光片羽，都在这页旧梦里静默显影。</p>
                             </div>
 
                             <div class="rv-hero-bottom-telemetry">
@@ -333,7 +411,7 @@ function injectModal() {
                         </div>
                     </div>
 
-                    <!-- 3. 实用暗房四格控制台（手动显影 / 一键展收 / 排序 / 备份导出） -->
+                    <!-- 3. 实用四格控制台 -->
                     <div class="rv-console-grid">
                         <button class="rv-console-tile" id="rv-tile-new">
                             <div class="rv-tile-top"><span>01 // INPUT</span><span>＋</span></div>
@@ -357,7 +435,7 @@ function injectModal() {
                         </button>
                     </div>
 
-                    <!-- 手动录入 / 编辑 HTML 抽屉 -->
+                    <!-- 手动录入 HTML 抽屉 -->
                     <div class="rv-composer-drawer" id="rv-composer">
                         <div class="rv-composer-head">
                             <span id="rv-comp-mode-label">MANUAL DEVELOPER // 手动录入 HTML 切片</span>
@@ -373,7 +451,7 @@ function injectModal() {
                         </div>
                     </div>
 
-                    <!-- 馆藏实时遥测 + 随机漫游 & 导入备份 -->
+                    <!-- 遥测统计 + 随机漫游 -->
                     <div class="rv-telemetry-bar">
                         <div class="rv-metrics-group">
                             <span class="rv-metric-item">FRAMES <b id="rv-m-total">00</b></span>
@@ -414,16 +492,14 @@ function injectModal() {
                     </div>
                 </div>
 
-                <!-- 6. 底部悬浮状态舱 -->
                 <div class="rv-bottom-capsule">
                     <div class="rv-cap-left">
                         <span class="rv-cap-badge">SANDBOX · ON</span>
-                        <span class="rv-cap-status" id="rv-dock-msg">暗房就绪 · 点击卡片可原位展开显影</span>
+                        <span class="rv-cap-status" id="rv-dock-msg">拾光匣就绪 · 点击卡片可原位展开显影</span>
                     </div>
                     <span class="rv-cap-right" id="rv-dock-count">00 FRAMES</span>
                 </div>
 
-                <!-- 7. 暗房独立观片窗 -->
                 <div class="rv-viewer-mask" id="rv-viewer-mask">
                     <div class="rv-viewer-dialog">
                         <div class="rv-viewer-head">
@@ -450,36 +526,56 @@ function injectModal() {
         window.visualViewport.addEventListener("scroll", syncDeviceAndViewport);
     }
 
-    const closeModal = () => $("#ins-theater-overlay").removeClass("active");
+    const closeModal = () => {
+        $("#rv-theme-wrap").removeClass("open");
+        $("#ins-theater-overlay").removeClass("active");
+    };
     $("#ins-close-modal").on("click", closeModal);
     $("#ins-theater-overlay").on("click", function (e) {
         if (e.target === this) closeModal();
     });
 
-    // 雾银 / 暗夜切换
-    $("#rv-theme-btn").on("click", () => {
-        const next = settings.theme === "noir" ? "mist" : "noir";
-        settings.theme = next;
-        $("#ins-theater-overlay").attr("data-theme", next);
-        $("#rv-theme-txt").text(next === "noir" ? "◐ NOIR" : "◑ MIST");
-        saveSettingsDebounced();
+    // 右上角四态主题展开选单逻辑
+    $("#rv-theme-trigger").on("click", (e) => {
+        e.stopPropagation();
+        $("#rv-theme-wrap").toggleClass("open");
     });
 
-    // 更换底图
+    $("#rv-theme-menu").on("click", ".rv-theme-option", function (e) {
+        e.stopPropagation();
+        const chosen = $(this).data("t");
+        applyTheme(chosen);
+        saveSettingsDebounced();
+        $("#rv-theme-wrap").removeClass("open");
+        $("#rv-dock-msg").text(`已切换至「${THEME_META[chosen].label}」视觉主题`);
+    });
+
+    $(document).on("click.rvThemeClose", (e) => {
+        if (!$(e.target).closest("#rv-theme-wrap").length) {
+            $("#rv-theme-wrap").removeClass("open");
+        }
+    });
+
+    // 更换当前主题专属底图（自动轻量压缩，保护 settings.json）
     $("#rv-change-bg").on("click", () => $("#rv-bg-file").trigger("click"));
-    $("#rv-bg-file").on("change", function (e) {
+    $("#rv-bg-file").on("change", async function (e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-            $("#rv-hero-img").attr("src", ev.target.result);
-            settings.heroBg = ev.target.result;
+        try {
+            const compressedDataUrl = await compressImageFile(file, 1200, 0.82);
+            const activeTheme = settings.theme || "day";
+            if (!settings.heroBgs) settings.heroBgs = { ...DEFAULT_HERO_BGS };
+            settings.heroBgs[activeTheme] = compressedDataUrl;
+            $("#rv-hero-img").attr("src", compressedDataUrl);
             saveSettingsDebounced();
-        };
-        reader.readAsDataURL(file);
+            $("#rv-dock-msg").text(`已更新「${THEME_META[activeTheme].label}」专属画报（已自动轻量压缩）`);
+        } catch (err) {
+            $("#rv-dock-msg").text("图片读取失败，请换一张图片重试");
+        }
+        e.target.value = "";
     });
 
-    // 控制台 01：手动显影开关 & 保存
+    // 控制台交互
     const closeComposer = () => {
         editingId = null;
         $("#rv-composer").removeClass("open");
@@ -501,7 +597,7 @@ function injectModal() {
     $("#rv-comp-cancel").on("click", closeComposer);
 
     $("#rv-comp-save").on("click", () => {
-        const title = ($("#rv-inp-title").val() || "").trim() || "未命名银盐切片";
+        const title = ($("#rv-inp-title").val() || "").trim() || "未命名切片";
         const tag = ($("#rv-inp-tag").val() || "").trim() || "手记切片";
         const html = ($("#rv-inp-html").val() || "").trim();
         if (!html) {
@@ -533,7 +629,6 @@ function injectModal() {
         $("#rv-dock-msg").text(`已留存底片：「${title}」`);
     });
 
-    // 控制台 02：全部展开 / 折叠
     $("#rv-tile-fold").on("click", () => {
         const anyExp = (settings.items || []).some(i => i.expanded);
         (settings.items || []).forEach(i => { i.expanded = !anyExp; });
@@ -541,14 +636,12 @@ function injectModal() {
         renderStream($("#ins-search-input").val() || "");
     });
 
-    // 控制台 03：时间正倒序切换
     $("#rv-tile-sort").on("click", () => {
         settings.sortOrder = settings.sortOrder === "oldest" ? "newest" : "oldest";
         saveSettingsDebounced();
         renderStream($("#ins-search-input").val() || "");
     });
 
-    // 控制台 04：一键导出 JSON 备份
     $("#rv-tile-export").on("click", () => {
         const payload = JSON.stringify(settings.items || [], null, 2);
         const blob = new Blob([payload], { type: "application/json" });
@@ -558,10 +651,9 @@ function injectModal() {
         a.download = `dream-awaken-backup-${formatCodeDate(Date.now())}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        $("#rv-dock-msg").text("已导出暗房馆藏 JSON 备份");
+        $("#rv-dock-msg").text("已导出馆藏 JSON 备份");
     });
 
-    // 导入 JSON 恢复
     $("#rv-btn-import").on("click", () => $("#rv-import-file").trigger("click"));
     $("#rv-import-file").on("change", function (e) {
         const file = e.target.files && e.target.files[0];
@@ -584,7 +676,6 @@ function injectModal() {
         e.target.value = "";
     });
 
-    // 随机漫游抽选一张旧梦
     $("#rv-btn-random").on("click", () => {
         const arr = settings.items || [];
         if (!arr.length) return;
