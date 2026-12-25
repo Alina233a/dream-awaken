@@ -1,16 +1,15 @@
 /* ==========================================================================
-   大梦初醒 · Dream Awaken — Monochrome Silver-Halide & Micro-Telemetry UI
-   100% Original Architecture · Crisp Editorial Contrast · Mobile & Desktop
+   大梦初醒 · Dream Awaken — Monochrome Silver-Halide & Darkroom Console UI
    ========================================================================== */
 
 #ins-theater-overlay {
     --rv-bg: #f3f3f1;
-    --rv-bg-elevated: rgba(255, 255, 255, 0.86);
+    --rv-bg-elevated: rgba(255, 255, 255, 0.88);
     --rv-surface: #ffffff;
     --rv-glass-dark: linear-gradient(135deg, rgba(28, 28, 27, 0.92) 0%, rgba(48, 47, 45, 0.88) 55%, rgba(22, 22, 21, 0.95) 100%);
     --rv-ink: #151514;
     --rv-ink-sec: #5c5b57;
-    --rv-ink-muted: #989690;
+    --rv-ink-muted: #94928c;
     --rv-line: rgba(21, 21, 20, 0.09);
     --rv-line-strong: rgba(21, 21, 20, 0.22);
     --rv-pill-bg: rgba(21, 21, 20, 0.045);
@@ -23,7 +22,7 @@
     right: 0;
     top: var(--da-vv-top, 0px);
     height: var(--da-vv-height, 100dvh);
-    background: rgba(12, 12, 12, 0.48);
+    background: rgba(12, 12, 12, 0.5);
     backdrop-filter: blur(16px) saturate(110%);
     -webkit-backdrop-filter: blur(16px) saturate(110%);
     z-index: 9999;
@@ -39,18 +38,17 @@
     box-sizing: border-box;
 }
 
-/* 暗夜银盐模式（高冷黑底银线质感） */
 #ins-theater-overlay[data-theme="noir"] {
     --rv-bg: #111110;
-    --rv-bg-elevated: rgba(26, 26, 25, 0.86);
-    --rv-surface: #191918;
+    --rv-bg-elevated: rgba(25, 25, 24, 0.9);
+    --rv-surface: #181817;
     --rv-glass-dark: linear-gradient(135deg, rgba(242, 241, 238, 0.95) 0%, rgba(210, 208, 203, 0.9) 100%);
     --rv-ink: #f2f1ed;
     --rv-ink-sec: #a8a6a0;
-    --rv-ink-muted: #6b6964;
-    --rv-line: rgba(255, 255, 255, 0.09);
+    --rv-ink-muted: #6e6c66;
+    --rv-line: rgba(255, 255, 255, 0.085);
     --rv-line-strong: rgba(255, 255, 255, 0.22);
-    --rv-pill-bg: rgba(255, 255, 255, 0.06);
+    --rv-pill-bg: rgba(255, 255, 255, 0.055);
 }
 
 #ins-theater-overlay *,
@@ -60,7 +58,8 @@
 }
 
 #ins-theater-overlay button,
-#ins-theater-overlay input {
+#ins-theater-overlay input,
+#ins-theater-overlay textarea {
     font-family: inherit;
     box-shadow: none;
     text-shadow: none;
@@ -72,7 +71,6 @@
     visibility: visible;
 }
 
-/* 主视窗：冷雾银灰底 + 细腻胶片微噪点 */
 .rv-frame {
     width: 100%;
     max-width: 500px;
@@ -83,8 +81,8 @@
     border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.55);
     box-shadow:
-        0 40px 90px -20px rgba(0, 0, 0, 0.42),
-        0 12px 32px -8px rgba(0, 0, 0, 0.16);
+        0 40px 90px -20px rgba(0, 0, 0, 0.45),
+        0 12px 32px -8px rgba(0, 0, 0, 0.18);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -105,7 +103,7 @@
     transform: translateY(0) scale(1);
 }
 
-/* ==================== 1. 顶部精密遥测状态栏 ==================== */
+/* ==================== 1. 顶部遥测栏 ==================== */
 .rv-topbar {
     padding: 15px 20px 12px;
     display: flex;
@@ -209,7 +207,6 @@
     color: var(--rv-surface) !important;
 }
 
-/* 主滚动画布 */
 .rv-scroll {
     flex: 1;
     overflow-y: auto;
@@ -225,7 +222,7 @@
     border-radius: 99px;
 }
 
-/* ==================== 2. 主视觉：银盐暗房画报 + 精密星轨几何叠印 ==================== */
+/* ==================== 2. 银盐主视觉画报 ==================== */
 .rv-editorial-hero {
     position: relative;
     border-radius: 22px;
@@ -252,7 +249,6 @@
     filter: grayscale(100%) contrast(1.15) brightness(0.6);
 }
 
-/* 渐晕暗角遮罩，保证白字如刀刻般清晰 */
 .rv-hero-vignette {
     position: absolute;
     inset: 0;
@@ -260,7 +256,6 @@
     pointer-events: none;
 }
 
-/* 右侧精密几何星轨矢量水印（致敬高定仪器线稿美学，100% 原创星盘结构） */
 .rv-astrolabe-watermark {
     position: absolute;
     right: -18px;
@@ -278,11 +273,11 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 206px;
+    min-height: 198px;
 }
 
 #ins-theater-overlay[data-device="desktop"] .rv-hero-inner {
-    min-height: 230px;
+    min-height: 220px;
     padding: 22px 26px;
 }
 
@@ -319,7 +314,7 @@
 }
 
 .rv-hero-main {
-    margin-top: 24px;
+    margin-top: 20px;
 }
 
 .rv-en-display {
@@ -360,12 +355,12 @@
     color: rgba(244, 243, 239, 0.76);
     letter-spacing: 0.5px;
     margin: 0;
-    max-width: 85%;
+    max-width: 88%;
     line-height: 1.6;
 }
 
 .rv-hero-bottom-telemetry {
-    margin-top: 16px;
+    margin-top: 14px;
     padding-top: 10px;
     border-top: 1px solid rgba(255, 255, 255, 0.14);
     display: flex;
@@ -377,120 +372,201 @@
     color: rgba(244, 243, 239, 0.65);
 }
 
-/* ==================== 3. 多组件微缩生态：五段梦境波段格 + 能量点阵条 ==================== */
-.rv-cycle-strip {
+/* ==================== 3. 全新实用「暗房显影控制台」(替换原无用波段条) ==================== */
+.rv-console-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 460px) {
+    .rv-console-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.rv-console-tile {
     background: var(--rv-bg-elevated);
     backdrop-filter: blur(12px);
-    border: 1px solid var(--rv-line);
-    border-radius: 18px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-}
-
-.rv-cycle-cell {
-    border: 1px solid transparent !important;
-    background: transparent !important;
-    border-radius: 12px !important;
-    padding: 7px 4px !important;
+    border: 1px solid var(--rv-line) !important;
+    border-radius: 16px !important;
+    padding: 11px 12px !important;
+    text-align: left;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    color: var(--rv-ink-sec) !important;
+    justify-content: space-between;
+    gap: 6px;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    color: var(--rv-ink) !important;
 }
 
-.rv-cycle-cell:hover {
-    background: var(--rv-pill-bg) !important;
+.rv-console-tile:hover {
+    border-color: var(--rv-line-strong) !important;
+    transform: translateY(-1.5px);
 }
 
-.rv-cycle-cell.active {
+.rv-console-tile.active {
     background: var(--rv-ink) !important;
     color: var(--rv-surface) !important;
+    border-color: var(--rv-ink) !important;
 }
 
-.rv-cycle-time {
+.rv-tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
     font-family: var(--rv-mono);
     font-size: 9.5px;
-    opacity: 0.72;
+    letter-spacing: 1px;
+    opacity: 0.62;
 }
 
-.rv-cycle-name {
-    font-size: 11.5px;
+.rv-tile-title {
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
 }
 
-.rv-cycle-hz {
+.rv-tile-sub {
     font-family: var(--rv-mono);
-    font-size: 9px;
-    opacity: 0.65;
+    font-size: 10px;
+    opacity: 0.68;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* 声波语录 + 浓度点阵双拼微胶囊 */
-.rv-telemetry-row {
+/* 内嵌「手动显影 / 粘贴 HTML」折叠工作台 */
+.rv-composer-drawer {
+    display: none;
+    background: var(--rv-surface);
+    border: 1px solid var(--rv-line-strong);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.14);
+}
+
+.rv-composer-drawer.open {
+    display: block;
+}
+
+.rv-composer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-family: var(--rv-mono);
+    font-size: 10.5px;
+    letter-spacing: 1.2px;
+    color: var(--rv-ink-muted);
+}
+
+.rv-composer-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+@media (max-width: 480px) {
+    .rv-composer-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.rv-input-field,
+.rv-textarea-field {
+    width: 100% !important;
+    border: 1px solid var(--rv-line-strong) !important;
+    background: var(--rv-bg) !important;
+    color: var(--rv-ink) !important;
+    border-radius: 11px !important;
+    padding: 8px 11px !important;
+    font-size: 12.5px !important;
+    outline: none !important;
+}
+
+.rv-textarea-field {
+    min-height: 84px;
+    resize: vertical;
+    font-family: var(--rv-mono) !important;
+    font-size: 11.5px !important;
+    line-height: 1.5;
+    margin-bottom: 10px !important;
+}
+
+.rv-composer-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* 馆藏遥测状态栏 + 随机漫游抽取按钮 */
+.rv-telemetry-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     background: var(--rv-bg-elevated);
     border: 1px solid var(--rv-line);
-    border-radius: 16px;
-    padding: 10px 15px;
+    border-radius: 15px;
+    padding: 8px 12px 8px 14px;
     margin-bottom: 14px;
+    flex-wrap: wrap;
 }
 
-.rv-whisper-left {
+.rv-metrics-group {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--rv-ink-sec);
-    min-width: 0;
-}
-
-.rv-wave-glyph {
+    gap: 12px;
     font-family: var(--rv-mono);
-    font-size: 10px;
-    letter-spacing: 1px;
+    font-size: 10.5px;
+    color: var(--rv-ink-sec);
+    flex-wrap: wrap;
+}
+
+.rv-metric-item b {
+    color: var(--rv-ink);
+    font-weight: 600;
+}
+
+.rv-metric-sep {
     color: var(--rv-ink-muted);
-    flex-shrink: 0;
+    opacity: 0.45;
 }
 
-.rv-whisper-text {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-family: var(--rv-serif);
-    letter-spacing: 0.4px;
-}
-
-.rv-dot-meter {
+.rv-roam-actions {
     display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rv-roam-btn {
+    height: 27px;
+    padding: 0 11px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--rv-line-strong) !important;
+    background: var(--rv-surface) !important;
+    color: var(--rv-ink) !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
     gap: 5px;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.rv-meter-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    border: 1.2px solid var(--rv-ink);
-    background: transparent;
     transition: all 0.18s ease;
 }
 
-.rv-meter-dot.on {
-    background: var(--rv-ink);
+.rv-roam-btn:hover {
+    background: var(--rv-ink) !important;
+    color: var(--rv-surface) !important;
 }
 
-/* ==================== 4. 导航切换胶囊 + 极简搜索框 + 标签流 ==================== */
+/* ==================== 4. 分区切换与搜索 ==================== */
 .rv-deck-bar {
     display: flex;
     align-items: center;
@@ -562,7 +638,6 @@
     pointer-events: none;
 }
 
-/* 频道角色/分类标签胶囊带 */
 .rv-tag-scroll {
     display: flex;
     align-items: center;
@@ -596,7 +671,7 @@
     color: var(--rv-surface) !important;
 }
 
-/* ==================== 5. 银盐底片显影卡片列表 ==================== */
+/* ==================== 5. 无头像版 · 35mm 胶片编号索引底片卡 ==================== */
 #rv-card-stream {
     display: flex;
     flex-direction: column;
@@ -607,47 +682,56 @@
     background: var(--rv-surface);
     border: 1px solid var(--rv-line);
     border-radius: 20px;
-    padding: 15px 16px;
-    transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+    padding: 15px 18px;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.025);
+    position: relative;
+}
+
+.rv-film-card.pinned {
+    border-color: var(--rv-line-strong);
 }
 
 .rv-film-card:hover {
     border-color: var(--rv-line-strong);
-    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.09);
 }
 
 .rv-card-head {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 14px;
     cursor: pointer;
 }
 
-/* 方形银盐微缩影格 */
-.rv-contact-thumb {
-    width: 52px;
-    height: 52px;
-    border-radius: 13px;
-    overflow: hidden;
-    background: var(--rv-pill-bg);
-    border: 1px solid var(--rv-line);
-    flex-shrink: 0;
+/* 纯排版胶片齿孔序号栏（彻底无角色头像） */
+.rv-index-spine {
+    width: 38px;
+    padding-right: 12px;
+    border-right: 1px solid var(--rv-line-strong);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-family: var(--rv-serif);
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--rv-ink);
-    position: relative;
+    gap: 3px;
+    flex-shrink: 0;
+    user-select: none;
 }
 
-.rv-contact-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(100%) contrast(1.1);
+.rv-index-num {
+    font-family: var(--rv-serif);
+    font-style: italic;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--rv-ink);
+}
+
+.rv-index-sprocket {
+    font-family: var(--rv-mono);
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--rv-ink-muted);
 }
 
 .rv-card-body-meta {
@@ -679,6 +763,16 @@
     color: var(--rv-ink-sec);
 }
 
+.rv-pin-badge {
+    font-family: var(--rv-mono);
+    font-size: 9.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--rv-ink);
+    color: var(--rv-surface);
+    letter-spacing: 0.8px;
+}
+
 .rv-card-title {
     font-family: var(--rv-serif);
     font-size: 15.5px;
@@ -702,8 +796,31 @@
 .rv-card-actions {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
+}
+
+.rv-act-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--rv-ink-muted) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0 !important;
+    font-size: 12px !important;
+    transition: all 0.18s ease;
+}
+
+.rv-act-icon:hover,
+.rv-act-icon.starred {
+    color: var(--rv-ink) !important;
+    background: var(--rv-pill-bg) !important;
+    border-color: var(--rv-line) !important;
 }
 
 .rv-act-pill {
@@ -726,28 +843,12 @@
     color: var(--rv-surface) !important;
 }
 
-.rv-act-del {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 1px solid transparent !important;
-    background: transparent !important;
-    color: var(--rv-ink-muted) !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0 !important;
-    font-size: 12px !important;
-}
-
 .rv-act-del:hover {
     border-color: rgba(190, 70, 70, 0.3) !important;
     color: #c94a4a !important;
     background: rgba(201, 74, 74, 0.08) !important;
 }
 
-/* 展开的沙盒显影区 */
 .rv-sandbox-box {
     margin-top: 14px;
     padding-top: 14px;
@@ -768,7 +869,7 @@
     min-height: 68px;
 }
 
-/* ==================== 6. 底部悬浮烟熏黑磨砂状态舱（Floating Smoked Glass Capsule） ==================== */
+/* ==================== 6. 底部悬浮状态舱 & 暗房观片窗 ==================== */
 .rv-bottom-capsule {
     position: absolute;
     left: 18px;
@@ -822,7 +923,6 @@
     flex-shrink: 0;
 }
 
-/* ==================== 7. 暗房独立精读观片窗（Darkroom Viewer Modal） ==================== */
 .rv-viewer-mask {
     position: absolute;
     inset: 0;
@@ -876,9 +976,7 @@
     font-size: 14px;
 }
 
-/* ==========================================================================
-   手机端 100% 满屏无黑边沉浸适配
-   ========================================================================== */
+/* ==================== 手机端 100% 满屏适配 ==================== */
 #ins-theater-overlay[data-device="mobile"] {
     padding: 0;
     align-items: stretch;
@@ -906,9 +1004,10 @@
     padding: 14px 15px calc(82px + env(safe-area-inset-bottom, 0px));
 }
 
-#ins-theater-overlay[data-device="mobile"] .rv-search-pill input {
+#ins-theater-overlay[data-device="mobile"] .rv-search-pill input,
+#ins-theater-overlay[data-device="mobile"] .rv-input-field,
+#ins-theater-overlay[data-device="mobile"] .rv-textarea-field {
     font-size: 16px !important;
-    height: 38px !important;
 }
 
 @media (max-width: 768px) {
