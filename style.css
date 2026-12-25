@@ -1,187 +1,507 @@
-/* 弹窗遮罩 */
+/* ==========================================================================
+   大梦初醒 · Dream Awaken — Editorial Ins / Cream Aesthetic UI
+   ========================================================================== */
+
 #ins-theater-overlay {
+    --da-bg-main: #f7f4ef;
+    --da-bg-card: #ffffff;
+    --da-bg-soft: #efeae2;
+    --da-bg-hover: #e8e1d7;
+    --da-text-primary: #2e2a27;
+    --da-text-secondary: #7a726a;
+    --da-text-muted: #aba39a;
+    --da-border: rgba(130, 115, 98, 0.12);
+    --da-border-strong: rgba(130, 115, 98, 0.22);
+    --da-accent: #9c8470;
+    --da-shadow-modal: 
+        0 32px 64px -12px rgba(42, 35, 28, 0.16),
+        0 8px 24px -4px rgba(42, 35, 28, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --da-shadow-card: 
+        0 4px 20px -2px rgba(65, 54, 43, 0.04),
+        0 1px 3px rgba(65, 54, 43, 0.02);
+    --da-shadow-card-hover: 
+        0 14px 32px -6px rgba(65, 54, 43, 0.08),
+        0 4px 10px -2px rgba(65, 54, 43, 0.03);
+
     position: fixed;
     inset: 0;
-    background: rgba(60, 55, 50, 0.25);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(38, 34, 30, 0.28);
+    backdrop-filter: blur(12px) saturate(120%);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
     z-index: 9999;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    box-sizing: border-box;
+}
+
+#ins-theater-overlay * {
+    box-sizing: border-box;
 }
 
 #ins-theater-overlay.active {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
 }
 
-/* Ins 风主卡片窗口 */
+/* 主窗口：燕麦奶油质感 + 呼吸感大圆角 */
 .ins-modal {
-    width: 90%;
-    max-width: 820px;
-    height: 82vh;
-    background: #faf8f5;
-    border-radius: 24px;
-    box-shadow: 0 20px 50px rgba(45, 40, 35, 0.12);
-    border: 1px solid #ede9e3;
+    width: 100%;
+    max-width: 880px;
+    height: 85vh;
+    background: linear-gradient(180deg, #fbf9f6 0%, var(--da-bg-main) 100%);
+    border-radius: 28px;
+    box-shadow: var(--da-shadow-modal);
+    border: 1px solid rgba(255, 255, 255, 0.75);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    color: #3a3532;
+    color: var(--da-text-primary);
+    transform: translateY(16px) scale(0.975);
+    transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
 }
 
-/* 顶部栏 */
+#ins-theater-overlay.active .ins-modal {
+    transform: translateY(0) scale(1);
+}
+
+/* 顶部磨砂导航区 */
+.ins-top-shell {
+    background: rgba(251, 249, 246, 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--da-border);
+    padding: 24px 32px 18px;
+    z-index: 10;
+}
+
 .ins-header {
-    padding: 20px 24px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.ins-brand {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    background: #ffffff;
-    border-bottom: 1px solid #f0ece6;
+    gap: 14px;
 }
 
-.ins-title-wrap {
+.ins-moon-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f3ede4 0%, #e7dfd3 100%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 12px rgba(120, 100, 80, 0.08);
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    justify-content: center;
+    color: #8b735c;
+    flex-shrink: 0;
+}
+
+.ins-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.ins-title-row {
+    display: flex;
+    align-items: center;
     gap: 10px;
 }
 
 .ins-title {
-    font-size: 18px;
+    font-family: "Songti SC", "Noto Serif SC", "STSong", "Georgia", serif;
+    font-size: 21px;
     font-weight: 600;
-    letter-spacing: 0.5px;
-    color: #2c2825;
+    letter-spacing: 1.5px;
+    color: var(--da-text-primary);
+    line-height: 1.2;
 }
 
-.ins-count {
-    font-size: 12px;
-    color: #a39b92;
+.ins-count-pill {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--da-bg-soft);
+    color: var(--da-text-secondary);
+}
+
+.ins-subtitle {
+    font-size: 10px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--da-text-muted);
+    font-weight: 500;
 }
 
 .ins-close-btn {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    border: none;
-    background: #f5f2ed;
-    color: #7d756d;
+    border: 1px solid transparent;
+    background: rgba(140, 125, 110, 0.07);
+    color: var(--da-text-secondary);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    transition: all 0.22s ease;
 }
 
 .ins-close-btn:hover {
-    background: #ebe6df;
-    color: #3a3532;
+    background: var(--da-bg-hover);
+    color: var(--da-text-primary);
+    transform: rotate(90deg);
 }
 
-/* 导航切换栏 (收藏夹 / 世界书小剧场) */
-.ins-tabs {
+/* 二级工具栏：分段切换器 + 极简搜索框 */
+.ins-toolbar {
     display: flex;
-    gap: 8px;
-    padding: 12px 24px;
-    background: #ffffff;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.ins-segmented {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--da-bg-soft);
+    border: 1px solid rgba(130, 115, 98, 0.06);
+    gap: 4px;
 }
 
 .ins-tab-btn {
-    padding: 6px 16px;
-    border-radius: 999px;
-    border: 1px solid transparent;
-    background: #f5f2ed;
-    color: #7d756d;
+    padding: 7px 18px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--da-text-secondary);
     font-size: 13px;
     font-weight: 500;
+    letter-spacing: 0.3px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ins-tab-btn:hover {
+    color: var(--da-text-primary);
 }
 
 .ins-tab-btn.active {
-    background: #3a3532;
-    color: #ffffff;
+    background: #ffffff;
+    color: var(--da-text-primary);
+    box-shadow: 0 2px 8px rgba(60, 50, 40, 0.07), 0 1px 2px rgba(60, 50, 40, 0.04);
 }
 
-/* 内容滚动区 */
+/* 搜索胶囊 */
+.ins-search-box {
+    position: relative;
+    flex: 0 1 230px;
+    min-width: 170px;
+}
+
+.ins-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--da-text-muted);
+    pointer-events: none;
+    display: flex;
+}
+
+.ins-search-input {
+    width: 100% !important;
+    height: 34px !important;
+    padding: 0 14px 0 34px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--da-border) !important;
+    background: rgba(255, 255, 255, 0.75) !important;
+    color: var(--da-text-primary) !important;
+    font-size: 12.5px !important;
+    outline: none !important;
+    transition: all 0.2s ease !important;
+    margin: 0 !important;
+}
+
+.ins-search-input::placeholder {
+    color: var(--da-text-muted);
+}
+
+.ins-search-input:focus {
+    background: #ffffff !important;
+    border-color: var(--da-accent) !important;
+    box-shadow: 0 0 0 3px rgba(156, 132, 112, 0.12) !important;
+}
+
+/* 内容滚动区 & 隐藏式细腻滚动条 */
 .ins-body {
     flex: 1;
-    padding: 20px 24px;
+    padding: 24px 32px 36px;
     overflow-y: auto;
 }
 
-/* 卡片列表 */
+.ins-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.ins-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ins-body::-webkit-scrollbar-thumb {
+    background: rgba(150, 135, 120, 0.22);
+    border-radius: 999px;
+}
+
+.ins-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(150, 135, 120, 0.38);
+}
+
+/* 卡片网格与杂志感单卡 */
+#ins-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
 .ins-card {
-    background: #ffffff;
-    border-radius: 18px;
-    padding: 16px 18px;
-    margin-bottom: 14px;
-    border: 1px solid #f0ece6;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
-    transition: transform 0.2s, box-shadow 0.2s;
+    background: var(--da-bg-card);
+    border-radius: 22px;
+    padding: 20px 22px 22px;
+    border: 1px solid rgba(235, 229, 220, 0.9);
+    box-shadow: var(--da-shadow-card);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.28s ease;
+    position: relative;
 }
 
 .ins-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+    transform: translateY(-3px);
+    box-shadow: var(--da-shadow-card-hover);
+    border-color: rgba(212, 201, 188, 0.95);
 }
 
+/* 卡片头部：杂志元信息栏 */
 .ins-card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px dashed rgba(160, 145, 128, 0.18);
+}
+
+.ins-card-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
 }
 
 .ins-card-title {
     font-size: 15px;
     font-weight: 600;
-    color: #2c2825;
+    color: var(--da-text-primary);
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
+.ins-card-submeta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--da-text-muted);
+    font-family: "Georgia", "PingFang SC", sans-serif;
+}
+
+.ins-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #cfc7bd;
+}
+
+/* 莫兰迪色系标签胶囊 */
 .ins-tag {
-    display: inline-block;
-    padding: 3px 10px;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 11px;
     border-radius: 999px;
     font-size: 11px;
-    background: #f3ece4;
-    color: #8c6d53;
-    margin-right: 6px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
 }
 
+.ins-tag[data-tone="oat"] {
+    background: #f4eee6;
+    color: #8b7158;
+}
+
+.ins-tag[data-tone="rose"] {
+    background: #f6eceb;
+    color: #9b6b6b;
+}
+
+.ins-tag[data-tone="sage"] {
+    background: #eaf0ec;
+    color: #5f7a69;
+}
+
+.ins-tag[data-tone="mist"] {
+    background: #ebf0f5;
+    color: #62778c;
+}
+
+.ins-tag[data-tone="lilac"] {
+    background: #f1edf5;
+    color: #7b6b8e;
+}
+
+/* 悬浮渐显的极简操作图标按钮 */
 .ins-card-actions {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+    flex-shrink: 0;
 }
 
-.ins-mini-btn {
-    padding: 4px 10px;
-    border-radius: 8px;
-    border: 1px solid #eae4dc;
-    background: #faf8f5;
-    color: #7d756d;
-    font-size: 12px;
+.ins-card:hover .ins-card-actions {
+    opacity: 1;
+}
+
+.ins-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--da-text-secondary);
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s ease;
 }
 
-.ins-mini-btn:hover {
-    background: #f0ece6;
-    color: #3a3532;
+.ins-icon-btn:hover {
+    background: var(--da-bg-main);
+    border-color: var(--da-border);
+    color: var(--da-text-primary);
 }
 
-/* 隔离渲染 HTML 的沙盒容器 */
+.ins-icon-btn.ins-btn-del:hover {
+    background: #fdf2f2;
+    border-color: rgba(196, 108, 108, 0.22);
+    color: #b85c5c;
+}
+
+/* 沙盒画布容器：如装裱画框般柔和包裹 */
+.ins-frame-stage {
+    border-radius: 16px;
+    background: #fbfaf8;
+    border: 1px solid rgba(160, 145, 128, 0.1);
+    overflow: hidden;
+    padding: 4px;
+}
+
 .ins-html-frame {
     width: 100%;
     border: none;
     border-radius: 12px;
-    background: #fcfbfa;
-    min-height: 120px;
+    background: transparent;
+    display: block;
+    min-height: 80px;
+    transition: height 0.2s ease;
 }
 
-/* 空状态提示 */
+/* 杂志感空状态卡片 */
 .ins-empty {
+    margin: 28px auto;
+    max-width: 420px;
     text-align: center;
-    padding: 60px 20px;
-    color: #a39b92;
-    font-size: 14px;
+    padding: 52px 32px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px dashed var(--da-border-strong);
+    border-radius: 24px;
+    color: var(--da-text-secondary);
+}
+
+.ins-empty-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 16px;
+    border-radius: 16px;
+    background: var(--da-bg-soft);
+    color: var(--da-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ins-empty-title {
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--da-text-primary);
+    margin-bottom: 8px;
+    letter-spacing: 0.8px;
+}
+
+.ins-empty-desc {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--da-text-muted);
+}
+
+/* 移动端自适应精细调整 */
+@media (max-width: 640px) {
+    #ins-theater-overlay {
+        padding: 10px;
+    }
+    .ins-modal {
+        height: 90vh;
+        border-radius: 22px;
+    }
+    .ins-top-shell {
+        padding: 18px 18px 14px;
+    }
+    .ins-body {
+        padding: 16px 18px 28px;
+    }
+    .ins-search-box {
+        flex: 1 1 100%;
+    }
+    .ins-card-actions {
+        opacity: 1;
+    }
 }
