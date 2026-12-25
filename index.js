@@ -3,37 +3,19 @@ import { saveSettingsDebounced } from "../../../../script.js";
 
 const extensionName = "dream-awaken";
 
-// 纯代码生成柔和晨雾渐变 SVG 相纸（不依赖任何他人摄影素材，支持用户随时点击拍立得替换成自己的图）
-const DEFAULT_POLAROID_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#e9dfd3"/>
-      <stop offset="55%" stop-color="#d5c4b3"/>
-      <stop offset="100%" stop-color="#b8a391"/>
-    </linearGradient>
-  </defs>
-  <rect width="300" height="300" fill="url(#g)"/>
-  <circle cx="215" cy="88" r="34" fill="#fffaf3" opacity="0.72"/>
-  <circle cx="228" cy="80" r="30" fill="url(#g)"/>
-  <path d="M0 225 Q85 190 165 220 T300 205 L300 300 L0 300 Z" fill="#fffaf3" opacity="0.35"/>
-  <path d="M0 248 Q110 218 205 245 T300 235 L300 300 L0 300 Z" fill="#fffaf3" opacity="0.5"/>
-</svg>`)}`;
+// 高反差清冷黑白光影底图（支持点击右上角按钮自由上传你的本地私藏图）
+const DEFAULT_HERO_BG =
+    "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80";
 
-const LUCID_TEXTS = {
-    deep: "沉梦未觉 · 万籁俱寂的枕边时刻",
-    hazy: "半梦半醒 · 雾气漫过窗棂的余温",
-    lucid: "大梦初醒 · 唯有纸页替你记得昨日"
-};
+const SLEEP_STAGES = [
+    { key: "s1", time: "23:00", name: "入梦", hz: "8.4Hz", line: "意识沉入微凉的雾面湖底，白昼的喧嚣正在退潮。" },
+    { key: "s2", time: "01:15", name: "深潜", hz: "3.2Hz", line: "在无人知晓的暗房里，只有心跳与旧记忆缓慢显影。" },
+    { key: "s3", time: "02:40", name: "幻境", hz: "6.8Hz", line: "所有未曾说出口的对白，都在银盐底片上重新发了光。" },
+    { key: "s4", time: "04:12", name: "破晓", hz: "10.5Hz", line: "天际漫起冷调的灰白，梦的边缘开始变得透明。" },
+    { key: "s5", time: "05:30", name: "初醒", hz: "14.0Hz", line: "大梦初醒时，唯有留存下来的字句替你记得余温。" }
+];
 
-const SCENTS = ["default", "rose", "sage", "amber"];
-function pickScent(tag = "") {
-    let h = 0;
-    for (let i = 0; i < tag.length; i++) h = tag.charCodeAt(i) + ((h << 5) - h);
-    return SCENTS[Math.abs(h) % SCENTS.length];
-}
-
-function formatDreamDate(ts) {
+function formatCodeDate(ts) {
     const d = ts ? new Date(ts) : new Date();
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -56,38 +38,45 @@ function syncDeviceAndViewport() {
 function loadSettings() {
     if (!extension_settings[extensionName]) {
         extension_settings[extensionName] = {
-            polaroidImg: DEFAULT_POLAROID_SVG,
-            ambience: "dawn",
-            lucidity: "lucid",
+            theme: "mist",
+            heroBg: DEFAULT_HERO_BG,
+            stage: "s4",
+            depth: 4,
             items: [
                 {
-                    id: "dream-1",
-                    title: "壁炉松木与热伯爵茶",
-                    tag: "白茶旧梦",
+                    id: "rv-1",
+                    title: "破晓前的月台与末班电车",
+                    tag: "银盐切片",
                     charName: "沈清晏",
-                    open: true,
+                    thumb: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=300&q=80",
+                    expanded: true,
                     html: `
-                    <div style="padding:18px 20px;background:linear-gradient(145deg,#fffdf9,#f6f0e8);border:1px solid #e6ddd2;border-radius:14px;font-family:'PingFang SC',sans-serif;color:#38322e;">
-                        <div style="display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:1.6px;color:#9e9183;margin-bottom:8px;">
-                            <span>SOMNIUM SLICE · 01</span><span>23:45 PM</span>
+                    <div style="padding:18px 20px;background:#161615;color:#ecebe6;border-radius:14px;font-family:'PingFang SC',sans-serif;border:1px solid rgba(255,255,255,0.1);">
+                        <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:10px;letter-spacing:1.6px;color:#8e8c85;margin-bottom:10px;">
+                            <span>FRAME // 001A · 35MM</span><span>04:12 AM</span>
                         </div>
-                        <h4 style="margin:0 0 8px;font-family:'Songti SC',serif;font-size:16px;color:#26211e;">窗台上的薄雾与书签</h4>
-                        <p style="margin:0 0 10px;font-size:13px;line-height:1.85;color:#574f48;">
-                            松木在壁炉里偶尔发出轻微的声响，茶杯边缘还留着温热的水汽。所有收藏进来的小剧场 HTML 都会在这方独立沙盒画布中舒展，不与酒馆样式互相干扰。
+                        <h4 style="margin:0 0 8px;font-family:'Songti SC',serif;font-size:16px;font-weight:600;color:#ffffff;letter-spacing:0.8px;">冷雾漫过站牌的第七分钟</h4>
+                        <p style="margin:0 0 12px;font-size:13px;line-height:1.85;color:#c7c5be;">
+                            耳机里漏出一点微弱的钢琴尾音，他把大衣领口往上拢了拢，替你挡住从铁轨尽头吹来的穿堂风。所有收藏进来的暗色或亮色 HTML 剧场，都在独立沙盒里无损显影。
                         </p>
+                        <div style="padding-top:9px;border-top:1px dashed rgba(255,255,255,0.14);display:flex;justify-content:space-between;font-family:monospace;font-size:10.5px;color:#8e8c85;">
+                            <span>SYNC · 98.4%</span><span>REVERIE ARCHIVE</span>
+                        </div>
                     </div>`,
                     createdAt: Date.now()
                 },
                 {
-                    id: "dream-2",
-                    title: "街角便利店的暖光",
-                    tag: "琥珀夜话",
+                    id: "rv-2",
+                    title: "凌晨三点的语音备忘录",
+                    tag: "私密频段",
                     charName: "陆星辞",
-                    open: false,
+                    thumb: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80",
+                    expanded: false,
                     html: `
-                    <div style="padding:14px;background:#f4f2ef;border-radius:14px;font-family:-apple-system,'PingFang SC',sans-serif;font-size:13px;">
-                        <div style="background:#fff;color:#2e2a27;padding:10px 13px;border-radius:14px 14px 14px 4px;max-width:82%;margin-bottom:8px;">刚烤好的热可颂还剩最后一个，给你留着了。</div>
-                        <div style="background:#8e7662;color:#fffdf9;padding:10px 13px;border-radius:14px 14px 4px 14px;max-width:82%;margin-left:auto;">等我五分钟，马上披外套下楼。</div>
+                    <div style="padding:15px;background:#f5f5f3;border:1px solid #e2e1dc;border-radius:14px;font-family:-apple-system,'PingFang SC',sans-serif;font-size:13px;color:#1b1b1a;">
+                        <div style="font-family:monospace;font-size:10px;color:#8b8982;margin-bottom:10px;text-align:center;">VOICE MEMO · 00:47" · |||l||l|l||</div>
+                        <div style="background:#ffffff;padding:10px 13px;border-radius:13px 13px 13px 3px;max-width:84%;margin-bottom:8px;border:1px solid #e7e6e1;">刚才做了个梦，醒来第一反应是确认你还在不在通讯录置顶。</div>
+                        <div style="background:#181817;color:#f5f4f0;padding:10px 13px;border-radius:13px 13px 3px 13px;max-width:84%;margin-left:auto;">在呢，一直没改过。</div>
                     </div>`,
                     createdAt: Date.now() - 86400000
                 }
@@ -128,121 +117,120 @@ function mountSandboxHtml(iframe, rawHtml) {
     iframe.srcdoc = wrappedDoc;
 }
 
-let activeTagFilter = "ALL";
+let activeFilter = "ALL";
 
-function renderTagRibbon(items) {
-    const ribbon = $("#da-scent-ribbon");
-    const tags = Array.from(new Set(items.map(i => i.tag || "日常")));
-    ribbon.empty();
+function renderFilterChips(items) {
+    const bar = $("#rv-tag-scroll");
+    const tags = Array.from(new Set(items.map(i => i.tag || "未分类")));
+    bar.empty();
 
-    const allBtn = $(`<button class="da-scent-chip ${activeTagFilter === "ALL" ? "active" : ""}">✦ 全部梦境</button>`);
-    allBtn.on("click", () => {
-        activeTagFilter = "ALL";
-        renderSpecimens($("#ins-search-input").val() || "");
+    const allChip = $(`<button class="rv-filter-chip ${activeFilter === "ALL" ? "active" : ""}">ALL // ${String(items.length).padStart(2, "0")}</button>`);
+    allChip.on("click", () => {
+        activeFilter = "ALL";
+        renderStream($("#ins-search-input").val() || "");
     });
-    ribbon.append(allBtn);
+    bar.append(allChip);
 
     tags.forEach(t => {
-        const chip = $(`<button class="da-scent-chip ${activeTagFilter === t ? "active" : ""}"></button>`);
+        const chip = $(`<button class="rv-filter-chip ${activeFilter === t ? "active" : ""}"></button>`);
         chip.text(`# ${t}`);
         chip.on("click", () => {
-            activeTagFilter = t;
-            renderSpecimens($("#ins-search-input").val() || "");
+            activeFilter = t;
+            renderStream($("#ins-search-input").val() || "");
         });
-        ribbon.append(chip);
+        bar.append(chip);
     });
 }
 
-function renderSpecimens(keyword = "") {
+function renderStream(keyword = "") {
     const settings = loadSettings();
     const allItems = settings.items || [];
-    const listEl = $("#da-specimen-list");
+    const listEl = $("#rv-card-stream");
     const q = keyword.trim().toLowerCase();
 
-    $("#da-stat-total").text(String(allItems.length).padStart(2, "0"));
-    const uniqueChars = new Set(allItems.map(i => i.charName).filter(Boolean)).size;
-    $("#da-stat-chars").text(String(uniqueChars || 1).padStart(2, "0"));
+    $("#rv-hero-total").text(`RECORDS // ${String(allItems.length).padStart(2, "0")}`);
+    $("#rv-dock-count").text(`${String(allItems.length).padStart(2, "0")} FRAMES`);
 
-    renderTagRibbon(allItems);
+    renderFilterChips(allItems);
 
     const filtered = allItems.filter(item => {
-        const matchTag = activeTagFilter === "ALL" || (item.tag || "日常") === activeTagFilter;
-        const matchQ = !q ||
+        const okTag = activeFilter === "ALL" || (item.tag || "未分类") === activeFilter;
+        const okQ = !q ||
             (item.title || "").toLowerCase().includes(q) ||
             (item.tag || "").toLowerCase().includes(q) ||
             (item.charName || "").toLowerCase().includes(q);
-        return matchTag && matchQ;
+        return okTag && okQ;
     });
 
     listEl.empty();
 
     if (!filtered.length) {
-        listEl.html(`
-            <div class="da-empty-state">
-                <div style="font-family:var(--da-serif);font-size:16px;margin-bottom:6px;color:var(--da-ink);">枕边匣尚无此梦</div>
-                <div style="font-size:12.5px;">换一枚香氛书签，或将聊天楼层中心动的小剧场收进这里。</div>
-            </div>`);
+        listEl.html(`<div class="rv-empty">暗房尚无匹配的银盐切片。<br><span style="font-size:11.5px;font-family:var(--rv-mono);">NO MATCHING FREQUENCY FOUND</span></div>`);
         return;
     }
 
-    filtered.forEach((item, index) => {
-        const dreamNo = `DREAM №.${String(allItems.length - index).padStart(2, "0")}`;
-        const tag = item.tag || "日常";
-        const sealChar = (item.charName || "梦").slice(0, 1);
-        const isOpen = Boolean(item.open);
+    filtered.forEach((item, idx) => {
+        const code = `NO.${String(allItems.length - idx).padStart(3, "0")}`;
+        const isExp = Boolean(item.expanded);
+        const thumbHtml = item.thumb
+            ? `<img src="${item.thumb}" alt="" onerror="this.remove()" />`
+            : `<span>${(item.charName || "夢").slice(0, 1)}</span>`;
 
         const card = $(`
-            <div class="da-specimen-card ${isOpen ? "open" : ""}" data-scent="${pickScent(tag)}">
-                <div class="da-specimen-head">
-                    <div class="da-wax-seal"></div>
-                    <div class="da-specimen-info">
-                        <div class="da-specimen-topline">
-                            <span class="da-dream-no">${dreamNo}</span>
-                            <span class="da-tag-badge"></span>
+            <div class="rv-film-card ${isExp ? "expanded" : ""}">
+                <div class="rv-card-head">
+                    <div class="rv-contact-thumb">${thumbHtml}</div>
+                    <div class="rv-card-body-meta">
+                        <div class="rv-card-eyebrow">
+                            <span class="rv-frame-code">${code}</span>
+                            <span class="rv-pill-tag"></span>
                         </div>
-                        <div class="da-specimen-title"></div>
-                        <div class="da-specimen-sub"></div>
+                        <h4 class="rv-card-title"></h4>
+                        <div class="rv-card-subline">
+                            <span class="rv-char"></span>
+                            <span>//</span>
+                            <span>${formatCodeDate(item.createdAt)}</span>
+                        </div>
                     </div>
-                    <div class="da-specimen-tools">
-                        <button class="da-tool-btn lightbox-btn" title="放入显影灯箱精读">⤢</button>
-                        <button class="da-tool-btn danger del-btn" title="抹去此页">✕</button>
+                    <div class="rv-card-actions">
+                        <button class="rv-act-pill view-btn" title="暗房全幅精读">▶ 显影</button>
+                        <button class="rv-act-del del-btn" title="移除底片">✕</button>
                     </div>
                 </div>
-                <div class="da-specimen-canvas-wrap">
+                <div class="rv-sandbox-box">
                     <iframe class="ins-html-frame" sandbox="allow-same-origin" scrolling="no"></iframe>
                 </div>
             </div>
         `);
 
-        card.find(".da-wax-seal").text(sealChar);
-        card.find(".da-tag-badge").text(tag);
-        card.find(".da-specimen-title").text(item.title || "无题旧梦");
-        card.find(".da-specimen-sub").text(`入梦人：${item.charName || "未署名"} · ${formatDreamDate(item.createdAt)}`);
+        card.find(".rv-pill-tag").text(item.tag || "切片");
+        card.find(".rv-card-title").text(item.title || "无题底片");
+        card.find(".rv-char").text(item.charName || "UNKNOWN");
 
         const iframe = card.find("iframe")[0];
-        if (isOpen) mountSandboxHtml(iframe, item.html);
+        if (isExp) mountSandboxHtml(iframe, item.html);
 
-        card.find(".da-specimen-head").on("click", (e) => {
-            if ($(e.target).closest(".da-specimen-tools").length) return;
-            item.open = !item.open;
-            card.toggleClass("open", item.open);
-            if (item.open && !iframe.srcdoc) mountSandboxHtml(iframe, item.html);
+        card.find(".rv-card-head").on("click", (e) => {
+            if ($(e.target).closest(".rv-card-actions").length) return;
+            item.expanded = !item.expanded;
+            card.toggleClass("expanded", item.expanded);
+            if (item.expanded && !iframe.srcdoc) mountSandboxHtml(iframe, item.html);
             saveSettingsDebounced();
         });
 
-        card.find(".lightbox-btn").on("click", (e) => {
+        card.find(".view-btn").on("click", (e) => {
             e.stopPropagation();
-            $("#da-lb-title").text(item.title || "无题旧梦");
-            $("#da-lb-sub").text(`${dreamNo} · ${item.charName || "未署名"}`);
-            mountSandboxHtml(document.getElementById("da-lb-frame"), item.html);
-            $("#da-lightbox").addClass("open");
+            $("#rv-vw-title").text(item.title || "无题底片");
+            $("#rv-vw-meta").text(`${code} // ${item.charName || "ARCHIVE"} · ${formatCodeDate(item.createdAt)}`);
+            mountSandboxHtml(document.getElementById("rv-vw-frame"), item.html);
+            $("#rv-viewer-mask").addClass("open");
         });
 
         card.find(".del-btn").on("click", (e) => {
             e.stopPropagation();
             settings.items = settings.items.filter(x => x.id !== item.id);
             saveSettingsDebounced();
-            renderSpecimens($("#ins-search-input").val() || "");
+            renderStream($("#ins-search-input").val() || "");
         });
 
         listEl.append(card);
@@ -252,121 +240,134 @@ function renderSpecimens(keyword = "") {
 function injectModal() {
     if ($("#ins-theater-overlay").length) return;
     const settings = loadSettings();
+    const curStage = SLEEP_STAGES.find(s => s.key === settings.stage) || SLEEP_STAGES[3];
+
+    const stageCellsHtml = SLEEP_STAGES.map(s => `
+        <button class="rv-cycle-cell ${s.key === curStage.key ? "active" : ""}" data-key="${s.key}">
+            <span class="rv-cycle-time">${s.time}</span>
+            <span class="rv-cycle-name">${s.name}</span>
+            <span class="rv-cycle-hz">${s.hz}</span>
+        </button>
+    `).join("");
+
+    const dotsHtml = [1, 2, 3, 4, 5].map(n =>
+        `<span class="rv-meter-dot ${n <= (settings.depth || 4) ? "on" : ""}"></span>`
+    ).join("");
 
     const modalHtml = `
-        <div id="ins-theater-overlay" data-ambience="${settings.ambience || "dawn"}">
-            <div class="da-atelier-window">
-                <!-- 1. 原创星轨月相顶栏 -->
-                <div class="da-masthead">
-                    <div class="da-brand-cluster">
-                        <div class="da-astrolabe-icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-                                <circle cx="19" cy="5" r="1.5"/>
-                            </svg>
-                        </div>
-                        <div class="da-brand-titles">
-                            <span class="da-main-name">大梦初醒</span>
-                            <span class="da-sub-motto">SOMNIUM ATELIER · 枕边造梦显影局</span>
-                        </div>
+        <div id="ins-theater-overlay" data-theme="${settings.theme || "mist"}">
+            <div class="rv-frame">
+                <!-- 1. 顶部精密遥测栏 -->
+                <div class="rv-topbar">
+                    <div class="rv-signal-left">
+                        <span class="rv-live-pill"><span class="rv-live-dot"></span>REM-SYNC</span>
+                        <span class="rv-coord-text">31°14'N · DREAM AWAKEN</span>
                     </div>
-                    <div class="da-head-controls">
-                        <button class="da-ambience-pill" id="da-ambience-toggle" title="切换晨光纸本 / 夜读暖雾">
-                            <span id="da-ambience-label">${settings.ambience === "dusk" ? "🕯 夜读" : "🌤 晨光"}</span>
+                    <div class="rv-top-actions">
+                        <button class="rv-mini-pill-btn" id="rv-theme-btn" title="切换冷雾白昼 / 暗夜银盐">
+                            <span id="rv-theme-txt">${settings.theme === "noir" ? "◐ NOIR" : "◑ MIST"}</span>
                         </button>
-                        <button class="da-close-circle" id="ins-close-modal" title="合上手账">✕</button>
+                        <button class="rv-icon-circle" id="ins-close-modal" title="关闭">✕</button>
                     </div>
                 </div>
 
-                <!-- 主手账滚动页 -->
-                <div class="da-journal-scroll">
-                    <!-- 2. 原创和纸胶带拍立得标本夹 -->
-                    <div class="da-polaroid-stage">
-                        <div class="da-polaroid-frame" id="da-polaroid-trigger" title="点击更换你的专属拍立得相纸">
-                            <div class="da-washi-tape"></div>
-                            <div class="da-polaroid-photo">
-                                <img id="da-polaroid-img" src="${settings.polaroidImg || DEFAULT_POLAROID_SVG}" alt="polaroid" />
-                            </div>
-                            <div class="da-polaroid-caption">Tap to develop</div>
-                            <input type="file" id="da-polaroid-file" accept="image/*" style="display:none;" />
-                        </div>
+                <!-- 主滚动区 -->
+                <div class="rv-scroll">
+                    <!-- 2. 银盐主视觉画报 + 原创几何星轨矢量线稿 -->
+                    <div class="rv-editorial-hero">
+                        <img id="rv-hero-img" class="rv-hero-backdrop" src="${settings.heroBg || DEFAULT_HERO_BG}" alt="" />
+                        <div class="rv-hero-vignette"></div>
+                        <svg class="rv-astrolabe-watermark" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
+                            <circle cx="100" cy="100" r="82" stroke-dasharray="3 3"/>
+                            <circle cx="100" cy="100" r="58"/>
+                            <circle cx="100" cy="100" r="28"/>
+                            <ellipse cx="100" cy="100" rx="82" ry="32" transform="rotate(-28 100 100)"/>
+                            <line x1="10" y1="100" x2="190" y2="100" stroke-opacity="0.5"/>
+                            <line x1="100" y1="10" x2="100" y2="190" stroke-opacity="0.5"/>
+                        </svg>
 
-                        <div class="da-prologue-box">
-                            <span class="da-chapter-chip">PROLOGUE · 序章</span>
-                            <h2 class="da-prologue-heading">浮生若梦，醒时留痕</h2>
-                            <p class="da-prologue-verse">把散落在字里行间的吉光片羽，夹进不会褪色的棉纸相册里。</p>
-                            <div class="da-stats-trio">
-                                <div class="da-stat-cell">
-                                    <span class="da-stat-val" id="da-stat-total">00</span>
-                                    <span class="da-stat-key">拾梦切片</span>
+                        <div class="rv-hero-inner">
+                            <div class="rv-hero-toprow">
+                                <span class="rv-serial-tag">SILVER HALIDE // OBSERVATORY</span>
+                                <button class="rv-upload-chip" id="rv-change-bg">更换银盐底图</button>
+                                <input type="file" id="rv-bg-file" accept="image/*" style="display:none;" />
+                            </div>
+
+                            <div class="rv-hero-main">
+                                <h1 class="rv-en-display">Dream Awaken.</h1>
+                                <div class="rv-cn-title-row">
+                                    <span class="rv-cn-title">大梦初醒</span>
+                                    <span class="rv-hz-meta" id="rv-hero-hz">// ${curStage.hz} · ${curStage.time}</span>
                                 </div>
-                                <div class="da-stat-cell">
-                                    <span class="da-stat-val" id="da-stat-chars">01</span>
-                                    <span class="da-stat-key">入梦角色</span>
-                                </div>
-                                <div class="da-stat-cell">
-                                    <span class="da-stat-val">沙盒</span>
-                                    <span class="da-stat-key">纯净显影</span>
-                                </div>
+                                <p class="rv-poetic-line">所有未曾惊动白昼的吉光片羽，都在这卷银盐底片里静默显影。</p>
+                            </div>
+
+                            <div class="rv-hero-bottom-telemetry">
+                                <span id="rv-hero-total">RECORDS // 00</span>
+                                <span>SANDBOX ISOLATED · 35MM</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 3. 原创清醒度调频尺 -->
-                    <div class="da-lucidity-bar">
-                        <div class="da-lucid-left">
-                            <span class="da-lucid-title">清醒刻度</span>
-                            <div class="da-scale-track" id="da-lucid-track">
-                                <button class="da-scale-node ${settings.lucidity === "deep" ? "active" : ""}" data-lv="deep">沉睡</button>
-                                <button class="da-scale-node ${settings.lucidity === "hazy" ? "active" : ""}" data-lv="hazy">微醺</button>
-                                <button class="da-scale-node ${(!settings.lucidity || settings.lucidity === "lucid") ? "active" : ""}" data-lv="lucid">初醒</button>
-                            </div>
+                    <!-- 3. 五维梦境波段微卡片 + 声波浓度点阵 -->
+                    <div class="rv-cycle-strip" id="rv-cycle-strip">${stageCellsHtml}</div>
+
+                    <div class="rv-telemetry-row">
+                        <div class="rv-whisper-left">
+                            <span class="rv-wave-glyph">· |||l||l| ·</span>
+                            <span class="rv-whisper-text" id="rv-stage-line">${curStage.line}</span>
                         </div>
-                        <span class="da-lucid-whisper" id="da-lucid-whisper">${LUCID_TEXTS[settings.lucidity || "lucid"]}</span>
+                        <div class="rv-dot-meter" id="rv-dot-meter" title="点击调节梦境浓度">${dotsHtml}</div>
                     </div>
 
-                    <!-- 4. 分区胶囊与搜索框 -->
-                    <div class="da-control-deck">
-                        <div class="da-mode-tabs">
-                            <button class="da-tab-pill active" data-tab="favorites">🔖 枕边标本匣</button>
-                            <button class="da-tab-pill" data-tab="worldbook">✨ 织梦工坊（世界书）</button>
+                    <!-- 4. 导航胶囊切换 + 搜索 -->
+                    <div class="rv-deck-bar">
+                        <div class="rv-switch-group">
+                            <button class="rv-switch-btn active" data-tab="favorites">已显影底片</button>
+                            <button class="rv-switch-btn" data-tab="worldbook">世界书静默舱</button>
                         </div>
-                        <div class="da-feather-search" id="da-search-wrap">
-                            <span class="da-feather-icon">⌕</span>
-                            <input type="text" id="ins-search-input" placeholder="寻觅梦境标题或入梦人..." />
+                        <div class="rv-search-pill" id="rv-search-wrap">
+                            <span class="rv-search-ico">⌕</span>
+                            <input type="text" id="ins-search-input" placeholder="检索底片标题、角色或频段..." />
                         </div>
                     </div>
 
-                    <!-- 5A. 标本列表与香氛丝带筛 -->
+                    <!-- 5A. 频道筛选项 + 银盐卡片流 -->
                     <div id="ins-tab-favorites">
-                        <div class="da-scent-ribbon" id="da-scent-ribbon"></div>
-                        <div id="da-specimen-list"></div>
+                        <div class="rv-tag-scroll" id="rv-tag-scroll"></div>
+                        <div id="rv-card-stream"></div>
                     </div>
 
-                    <!-- 5B. 世界书织梦工坊占位 -->
+                    <!-- 5B. 世界书静默舱 -->
                     <div id="ins-tab-worldbook" style="display:none;">
-                        <div class="da-empty-state">
-                            <div style="font-family:var(--da-serif);font-size:16px;margin-bottom:6px;color:var(--da-ink);">织梦工坊 · 待启封</div>
-                            <div style="font-size:12.5px;line-height:1.75;">
-                                即将接入酒馆世界书（Lorebook）静默生成接口：<br>
-                                选定条目后直接在匣内显影番外 HTML，不占用主聊天楼层。
-                            </div>
+                        <div class="rv-empty">
+                            世界书静默显影舱 · 待接入<br>
+                            <span style="font-size:11.5px;font-family:var(--rv-mono);">SILENT LOREBOOK GENERATOR READY FOR PHASE II</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 6. 原创梦境显影灯箱 -->
-                <div class="da-lightbox" id="da-lightbox">
-                    <div class="da-lightbox-sheet">
-                        <div class="da-lightbox-bar">
+                <!-- 6. 底部悬浮烟熏磨砂状态胶囊 -->
+                <div class="rv-bottom-capsule">
+                    <div class="rv-cap-left">
+                        <span class="rv-cap-badge" id="rv-dock-stage">${curStage.name} · ${curStage.hz}</span>
+                        <span class="rv-cap-status">静默沙盒显影已就绪</span>
+                    </div>
+                    <span class="rv-cap-right" id="rv-dock-count">00 FRAMES</span>
+                </div>
+
+                <!-- 7. 独立暗房全幅精读窗 -->
+                <div class="rv-viewer-mask" id="rv-viewer-mask">
+                    <div class="rv-viewer-dialog">
+                        <div class="rv-viewer-head">
                             <div>
-                                <div style="font-family:var(--da-serif);font-size:16px;font-weight:600;" id="da-lb-title"></div>
-                                <div style="font-size:11px;color:var(--da-ink-light);" id="da-lb-sub"></div>
+                                <div style="font-family:var(--rv-serif);font-size:16px;font-weight:600;" id="rv-vw-title"></div>
+                                <div style="font-family:var(--rv-mono);font-size:10.5px;color:var(--rv-ink-muted);" id="rv-vw-meta"></div>
                             </div>
-                            <button class="da-close-circle" id="da-lb-close">✕</button>
+                            <button class="rv-icon-circle" id="rv-vw-close">✕</button>
                         </div>
-                        <div class="da-lightbox-body">
-                            <iframe id="da-lb-frame" class="ins-html-frame" sandbox="allow-same-origin" scrolling="no"></iframe>
+                        <div class="rv-viewer-body">
+                            <iframe id="rv-vw-frame" class="ins-html-frame" sandbox="allow-same-origin" scrolling="no"></iframe>
                         </div>
                     </div>
                 </div>
@@ -388,60 +389,68 @@ function injectModal() {
         if (e.target === this) closeModal();
     });
 
-    // 晨光 / 夜读双氛围切换
-    $("#da-ambience-toggle").on("click", () => {
-        const next = settings.ambience === "dusk" ? "dawn" : "dusk";
-        settings.ambience = next;
-        $("#ins-theater-overlay").attr("data-ambience", next);
-        $("#da-ambience-label").text(next === "dusk" ? "🕯 夜读" : "🌤 晨光");
+    // 冷雾白昼 (MIST) / 暗夜银盐 (NOIR) 一键切换
+    $("#rv-theme-btn").on("click", () => {
+        const next = settings.theme === "noir" ? "mist" : "noir";
+        settings.theme = next;
+        $("#ins-theater-overlay").attr("data-theme", next);
+        $("#rv-theme-txt").text(next === "noir" ? "◐ NOIR" : "◑ MIST");
         saveSettingsDebounced();
     });
 
-    // 拍立得相纸自由换图
-    $("#da-polaroid-trigger").on("click", (e) => {
-        if (e.target.id === "da-polaroid-file") return;
-        $("#da-polaroid-file").trigger("click");
-    });
-    $("#da-polaroid-file").on("change", function (e) {
+    // 自由上传主视觉银盐底图
+    $("#rv-change-bg").on("click", () => $("#rv-bg-file").trigger("click"));
+    $("#rv-bg-file").on("change", function (e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
-            $("#da-polaroid-img").attr("src", ev.target.result);
-            settings.polaroidImg = ev.target.result;
+            $("#rv-hero-img").attr("src", ev.target.result);
+            settings.heroBg = ev.target.result;
             saveSettingsDebounced();
         };
         reader.readAsDataURL(file);
     });
 
-    // 清醒刻度交互
-    $("#da-lucid-track").on("click", ".da-scale-node", function () {
-        $(".da-scale-node").removeClass("active");
+    // 五维梦境波段点击联动
+    $("#rv-cycle-strip").on("click", ".rv-cycle-cell", function () {
+        $(".rv-cycle-cell").removeClass("active");
         $(this).addClass("active");
-        const lv = $(this).data("lv");
-        settings.lucidity = lv;
-        $("#da-lucid-whisper").text(LUCID_TEXTS[lv]);
+        const key = $(this).data("key");
+        const found = SLEEP_STAGES.find(s => s.key === key) || SLEEP_STAGES[3];
+        settings.stage = found.key;
+        $("#rv-stage-line").text(found.line);
+        $("#rv-hero-hz").text(`// ${found.hz} · ${found.time}`);
+        $("#rv-dock-stage").text(`${found.name} · ${found.hz}`);
         saveSettingsDebounced();
     });
 
-    // Tab 切换
-    $(".da-tab-pill").on("click", function () {
-        $(".da-tab-pill").removeClass("active");
+    // 点阵浓度调节
+    $("#rv-dot-meter").on("click", function () {
+        settings.depth = ((settings.depth || 4) % 5) + 1;
+        $(this).find(".rv-meter-dot").each((i, el) => {
+            $(el).toggleClass("on", i < settings.depth);
+        });
+        saveSettingsDebounced();
+    });
+
+    // 分区切换
+    $(".rv-switch-btn").on("click", function () {
+        $(".rv-switch-btn").removeClass("active");
         $(this).addClass("active");
         const tab = $(this).data("tab");
         $("#ins-tab-favorites").toggle(tab === "favorites");
-        $("#da-search-wrap").toggle(tab === "favorites");
+        $("#rv-search-wrap").toggle(tab === "favorites");
         $("#ins-tab-worldbook").toggle(tab === "worldbook");
     });
 
-    // 灯箱关闭
-    $("#da-lb-close").on("click", () => $("#da-lightbox").removeClass("open"));
-    $("#da-lightbox").on("click", function (e) {
+    $("#rv-vw-close").on("click", () => $("#rv-viewer-mask").removeClass("open"));
+    $("#rv-viewer-mask").on("click", function (e) {
         if (e.target === this) $(this).removeClass("open");
     });
 
     $("#ins-search-input").on("input", function () {
-        renderSpecimens($(this).val());
+        renderStream($(this).val());
     });
 }
 
@@ -475,8 +484,8 @@ jQuery(async () => {
     const openDreamAwaken = () => {
         syncDeviceAndViewport();
         $("#ins-search-input").val("");
-        activeTagFilter = "ALL";
-        renderSpecimens();
+        activeFilter = "ALL";
+        renderStream();
         $("#ins-theater-overlay").addClass("active");
     };
 
