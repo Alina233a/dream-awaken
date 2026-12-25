@@ -375,8 +375,8 @@ function injectModal() {
                 </div>
 
                 <div class="rv-scroll">
-                    <!-- 2. 分主题独立氛围画报 -->
-                    <div class="rv-editorial-hero">
+                    <!-- 2. 分主题独立氛围画报（点击照片换图，点击文案改字） -->
+                    <div class="rv-editorial-hero" id="rv-hero-card" title="点击画报空白处可更换当前主题底图">
                         <img id="rv-hero-img" class="rv-hero-backdrop" src="${getHeroForTheme(settings, curTheme)}" alt="" />
                         <div class="rv-hero-vignette"></div>
                         <svg class="rv-astrolabe-watermark" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
@@ -390,8 +390,7 @@ function injectModal() {
 
                         <div class="rv-hero-inner">
                             <div class="rv-hero-toprow">
-                                <span class="rv-serial-tag">MEMORY FOLIO // 拾光典藏</span>
-                                <button class="rv-upload-chip" id="rv-change-bg">更换本主题底图</button>
+                                <span class="rv-serial-tag">MEMORY FOLIO // 大梦初醒</span>
                                 <input type="file" id="rv-bg-file" accept="image/*" style="display:none;" />
                             </div>
 
@@ -401,7 +400,7 @@ function injectModal() {
                                     <span class="rv-cn-title">大梦初醒</span>
                                     <span class="rv-hz-meta">// ARCHIVE EDITION</span>
                                 </div>
-                                <p class="rv-poetic-line">所有未曾惊动白昼的吉光片羽，都在这页旧梦里静默显影。</p>
+                                <p class="rv-poetic-line" id="rv-poetic-quote" contenteditable="true" spellcheck="false" title="点击直接修改文案，按回车保存">${settings.heroQuote || "所有未曾惊动白昼的吉光片羽，都在这页旧梦里静默显影。"}</p>
                             </div>
 
                             <div class="rv-hero-bottom-telemetry">
@@ -557,7 +556,25 @@ function injectModal() {
     });
 
     // 更换当前主题专属底图（自动轻量压缩，保护 settings.json）
-    $("#rv-change-bg").on("click", () => $("#rv-bg-file").trigger("click"));
+    // 点击画报任意非文案处换图
+    $("#rv-hero-card").on("click", function (e) {
+        if ($(e.target).closest("#rv-poetic-quote").length || e.target.id === "rv-bg-file") return;
+        $("#rv-bg-file").trigger("click");
+    });
+
+    // 点击文案原地编辑，回车或失焦自动存入酒馆设置
+    $("#rv-poetic-quote").on("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            this.blur();
+        }
+    }).on("blur", function () {
+        const txt = ($(this).text() || "").trim() || "所有未曾惊动白昼的吉光片羽，都在这页旧梦里静默显影。";
+        $(this).text(txt);
+        settings.heroQuote = txt;
+        saveSettingsDebounced();
+        $("#rv-dock-msg").text("已留存你的专属画报文案");
+    });
     $("#rv-bg-file").on("change", async function (e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
