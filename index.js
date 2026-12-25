@@ -3,17 +3,8 @@ import { saveSettingsDebounced } from "../../../../script.js";
 
 const extensionName = "dream-awaken";
 
-// 高反差清冷黑白光影底图（支持点击右上角按钮自由上传你的本地私藏图）
 const DEFAULT_HERO_BG =
     "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80";
-
-const SLEEP_STAGES = [
-    { key: "s1", time: "23:00", name: "入梦", hz: "8.4Hz", line: "意识沉入微凉的雾面湖底，白昼的喧嚣正在退潮。" },
-    { key: "s2", time: "01:15", name: "深潜", hz: "3.2Hz", line: "在无人知晓的暗房里，只有心跳与旧记忆缓慢显影。" },
-    { key: "s3", time: "02:40", name: "幻境", hz: "6.8Hz", line: "所有未曾说出口的对白，都在银盐底片上重新发了光。" },
-    { key: "s4", time: "04:12", name: "破晓", hz: "10.5Hz", line: "天际漫起冷调的灰白，梦的边缘开始变得透明。" },
-    { key: "s5", time: "05:30", name: "初醒", hz: "14.0Hz", line: "大梦初醒时，唯有留存下来的字句替你记得余温。" }
-];
 
 function formatCodeDate(ts) {
     const d = ts ? new Date(ts) : new Date();
@@ -38,17 +29,16 @@ function syncDeviceAndViewport() {
 function loadSettings() {
     if (!extension_settings[extensionName]) {
         extension_settings[extensionName] = {
-            theme: "mist",
+            theme: "noir",
             heroBg: DEFAULT_HERO_BG,
-            stage: "s4",
-            depth: 4,
+            sortOrder: "newest",
             items: [
                 {
                     id: "rv-1",
                     title: "破晓前的月台与末班电车",
                     tag: "银盐切片",
-                    charName: "沈清晏",
-                    thumb: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=300&q=80",
+                    sourceNote: "SCENE // 35MM",
+                    pinned: true,
                     expanded: true,
                     html: `
                     <div style="padding:18px 20px;background:#161615;color:#ecebe6;border-radius:14px;font-family:'PingFang SC',sans-serif;border:1px solid rgba(255,255,255,0.1);">
@@ -57,10 +47,10 @@ function loadSettings() {
                         </div>
                         <h4 style="margin:0 0 8px;font-family:'Songti SC',serif;font-size:16px;font-weight:600;color:#ffffff;letter-spacing:0.8px;">冷雾漫过站牌的第七分钟</h4>
                         <p style="margin:0 0 12px;font-size:13px;line-height:1.85;color:#c7c5be;">
-                            耳机里漏出一点微弱的钢琴尾音，他把大衣领口往上拢了拢，替你挡住从铁轨尽头吹来的穿堂风。所有收藏进来的暗色或亮色 HTML 剧场，都在独立沙盒里无损显影。
+                            耳机里漏出一点微弱的钢琴尾音，大衣领口挡住从铁轨尽头吹来的穿堂风。所有收藏进来的 HTML 剧场，都在独立沙盒里无损显影。
                         </p>
                         <div style="padding-top:9px;border-top:1px dashed rgba(255,255,255,0.14);display:flex;justify-content:space-between;font-family:monospace;font-size:10.5px;color:#8e8c85;">
-                            <span>SYNC · 98.4%</span><span>REVERIE ARCHIVE</span>
+                            <span>ISOLATED SANDBOX</span><span>REVERIE ARCHIVE</span>
                         </div>
                     </div>`,
                     createdAt: Date.now()
@@ -69,14 +59,14 @@ function loadSettings() {
                     id: "rv-2",
                     title: "凌晨三点的语音备忘录",
                     tag: "私密频段",
-                    charName: "陆星辞",
-                    thumb: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80",
+                    sourceNote: "VOICE MEMO",
+                    pinned: false,
                     expanded: false,
                     html: `
                     <div style="padding:15px;background:#f5f5f3;border:1px solid #e2e1dc;border-radius:14px;font-family:-apple-system,'PingFang SC',sans-serif;font-size:13px;color:#1b1b1a;">
-                        <div style="font-family:monospace;font-size:10px;color:#8b8982;margin-bottom:10px;text-align:center;">VOICE MEMO · 00:47" · |||l||l|l||</div>
-                        <div style="background:#ffffff;padding:10px 13px;border-radius:13px 13px 13px 3px;max-width:84%;margin-bottom:8px;border:1px solid #e7e6e1;">刚才做了个梦，醒来第一反应是确认你还在不在通讯录置顶。</div>
-                        <div style="background:#181817;color:#f5f4f0;padding:10px 13px;border-radius:13px 13px 3px 13px;max-width:84%;margin-left:auto;">在呢，一直没改过。</div>
+                        <div style="font-family:monospace;font-size:10px;color:#8b8982;margin-bottom:10px;text-align:center;">RECORDING · 00:47" · |||l||l|l||</div>
+                        <div style="background:#ffffff;padding:10px 13px;border-radius:13px 13px 13px 3px;max-width:84%;margin-bottom:8px;border:1px solid #e7e6e1;">刚才做了个梦，醒来第一反应是把这段对话留下来。</div>
+                        <div style="background:#181817;color:#f5f4f0;padding:10px 13px;border-radius:13px 13px 3px 13px;max-width:84%;margin-left:auto;">已经收进暗房底片匣了。</div>
                     </div>`,
                     createdAt: Date.now() - 86400000
                 }
@@ -118,6 +108,14 @@ function mountSandboxHtml(iframe, rawHtml) {
 }
 
 let activeFilter = "ALL";
+let editingId = null;
+
+function openDarkroomViewer(item, codeLabel = "ARCHIVE") {
+    $("#rv-vw-title").text(item.title || "无题底片");
+    $("#rv-vw-meta").text(`${codeLabel} // ${item.tag || "切片"} · ${formatCodeDate(item.createdAt)}`);
+    mountSandboxHtml(document.getElementById("rv-vw-frame"), item.html);
+    $("#rv-viewer-mask").addClass("open");
+}
 
 function renderFilterChips(items) {
     const bar = $("#rv-tag-scroll");
@@ -144,57 +142,82 @@ function renderFilterChips(items) {
 
 function renderStream(keyword = "") {
     const settings = loadSettings();
-    const allItems = settings.items || [];
+    const rawItems = settings.items || [];
     const listEl = $("#rv-card-stream");
     const q = keyword.trim().toLowerCase();
 
-    $("#rv-hero-total").text(`RECORDS // ${String(allItems.length).padStart(2, "0")}`);
-    $("#rv-dock-count").text(`${String(allItems.length).padStart(2, "0")} FRAMES`);
+    // 统计面板更新
+    const totalStr = String(rawItems.length).padStart(2, "0");
+    const tagCountStr = String(new Set(rawItems.map(i => i.tag || "未分类")).size).padStart(2, "0");
+    const pinCountStr = String(rawItems.filter(i => i.pinned).length).padStart(2, "0");
 
-    renderFilterChips(allItems);
+    $("#rv-hero-total").text(`RECORDS // ${totalStr}`);
+    $("#rv-dock-count").text(`${totalStr} FRAMES`);
+    $("#rv-m-total").text(totalStr);
+    $("#rv-m-tags").text(tagCountStr);
+    $("#rv-m-pins").text(pinCountStr);
 
-    const filtered = allItems.filter(item => {
+    const anyExpanded = rawItems.some(i => i.expanded);
+    $("#rv-fold-sub").text(anyExpanded ? "COLLAPSE ALL" : "EXPAND ALL");
+    $("#rv-sort-sub").text(settings.sortOrder === "oldest" ? "OLDEST ↑" : "NEWEST ↓");
+
+    renderFilterChips(rawItems);
+
+    // 置顶优先 + 时间排序
+    const sorted = [...rawItems].sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        return settings.sortOrder === "oldest"
+            ? (a.createdAt || 0) - (b.createdAt || 0)
+            : (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    const filtered = sorted.filter(item => {
         const okTag = activeFilter === "ALL" || (item.tag || "未分类") === activeFilter;
         const okQ = !q ||
             (item.title || "").toLowerCase().includes(q) ||
             (item.tag || "").toLowerCase().includes(q) ||
-            (item.charName || "").toLowerCase().includes(q);
+            (item.sourceNote || "").toLowerCase().includes(q);
         return okTag && okQ;
     });
 
     listEl.empty();
 
     if (!filtered.length) {
-        listEl.html(`<div class="rv-empty">暗房尚无匹配的银盐切片。<br><span style="font-size:11.5px;font-family:var(--rv-mono);">NO MATCHING FREQUENCY FOUND</span></div>`);
+        listEl.html(`<div class="rv-empty">暗房尚无匹配的银盐切片。<br><span style="font-size:11.5px;font-family:var(--rv-mono);">NO MATCHING FRAME IN VAULT</span></div>`);
         return;
     }
 
     filtered.forEach((item, idx) => {
-        const code = `NO.${String(allItems.length - idx).padStart(3, "0")}`;
+        const serialNum = String(idx + 1).padStart(2, "0");
+        const code = `FRAME.${String(rawItems.length - idx).padStart(3, "0")}`;
         const isExp = Boolean(item.expanded);
-        const thumbHtml = item.thumb
-            ? `<img src="${item.thumb}" alt="" onerror="this.remove()" />`
-            : `<span>${(item.charName || "夢").slice(0, 1)}</span>`;
+        const noteLabel = item.sourceNote || item.charName || "HTML FRAGMENT";
 
         const card = $(`
-            <div class="rv-film-card ${isExp ? "expanded" : ""}">
+            <div class="rv-film-card ${isExp ? "expanded" : ""} ${item.pinned ? "pinned" : ""}">
                 <div class="rv-card-head">
-                    <div class="rv-contact-thumb">${thumbHtml}</div>
+                    <div class="rv-index-spine">
+                        <span class="rv-index-num">${serialNum}</span>
+                        <span class="rv-index-sprocket">35MM</span>
+                    </div>
                     <div class="rv-card-body-meta">
                         <div class="rv-card-eyebrow">
                             <span class="rv-frame-code">${code}</span>
                             <span class="rv-pill-tag"></span>
+                            ${item.pinned ? `<span class="rv-pin-badge">PINNED</span>` : ""}
                         </div>
                         <h4 class="rv-card-title"></h4>
                         <div class="rv-card-subline">
-                            <span class="rv-char"></span>
+                            <span class="rv-note"></span>
                             <span>//</span>
                             <span>${formatCodeDate(item.createdAt)}</span>
                         </div>
                     </div>
                     <div class="rv-card-actions">
+                        <button class="rv-act-icon pin-btn ${item.pinned ? "starred" : ""}" title="星标置顶">${item.pinned ? "★" : "☆"}</button>
+                        <button class="rv-act-icon edit-btn" title="编辑底片">✎</button>
                         <button class="rv-act-pill view-btn" title="暗房全幅精读">▶ 显影</button>
-                        <button class="rv-act-del del-btn" title="移除底片">✕</button>
+                        <button class="rv-act-icon rv-act-del del-btn" title="移除底片">✕</button>
                     </div>
                 </div>
                 <div class="rv-sandbox-box">
@@ -205,7 +228,7 @@ function renderStream(keyword = "") {
 
         card.find(".rv-pill-tag").text(item.tag || "切片");
         card.find(".rv-card-title").text(item.title || "无题底片");
-        card.find(".rv-char").text(item.charName || "UNKNOWN");
+        card.find(".rv-note").text(noteLabel);
 
         const iframe = card.find("iframe")[0];
         if (isExp) mountSandboxHtml(iframe, item.html);
@@ -218,12 +241,27 @@ function renderStream(keyword = "") {
             saveSettingsDebounced();
         });
 
+        card.find(".pin-btn").on("click", (e) => {
+            e.stopPropagation();
+            item.pinned = !item.pinned;
+            saveSettingsDebounced();
+            renderStream($("#ins-search-input").val() || "");
+        });
+
+        card.find(".edit-btn").on("click", (e) => {
+            e.stopPropagation();
+            editingId = item.id;
+            $("#rv-comp-mode-label").text(`EDIT FRAME // ${code}`);
+            $("#rv-inp-title").val(item.title || "");
+            $("#rv-inp-tag").val(item.tag || "");
+            $("#rv-inp-html").val(item.html || "");
+            $("#rv-composer").addClass("open");
+            $("#rv-tile-new").addClass("active");
+        });
+
         card.find(".view-btn").on("click", (e) => {
             e.stopPropagation();
-            $("#rv-vw-title").text(item.title || "无题底片");
-            $("#rv-vw-meta").text(`${code} // ${item.charName || "ARCHIVE"} · ${formatCodeDate(item.createdAt)}`);
-            mountSandboxHtml(document.getElementById("rv-vw-frame"), item.html);
-            $("#rv-viewer-mask").addClass("open");
+            openDarkroomViewer(item, code);
         });
 
         card.find(".del-btn").on("click", (e) => {
@@ -240,27 +278,14 @@ function renderStream(keyword = "") {
 function injectModal() {
     if ($("#ins-theater-overlay").length) return;
     const settings = loadSettings();
-    const curStage = SLEEP_STAGES.find(s => s.key === settings.stage) || SLEEP_STAGES[3];
-
-    const stageCellsHtml = SLEEP_STAGES.map(s => `
-        <button class="rv-cycle-cell ${s.key === curStage.key ? "active" : ""}" data-key="${s.key}">
-            <span class="rv-cycle-time">${s.time}</span>
-            <span class="rv-cycle-name">${s.name}</span>
-            <span class="rv-cycle-hz">${s.hz}</span>
-        </button>
-    `).join("");
-
-    const dotsHtml = [1, 2, 3, 4, 5].map(n =>
-        `<span class="rv-meter-dot ${n <= (settings.depth || 4) ? "on" : ""}"></span>`
-    ).join("");
 
     const modalHtml = `
-        <div id="ins-theater-overlay" data-theme="${settings.theme || "mist"}">
+        <div id="ins-theater-overlay" data-theme="${settings.theme || "noir"}">
             <div class="rv-frame">
-                <!-- 1. 顶部精密遥测栏 -->
+                <!-- 1. 顶部精密状态栏 -->
                 <div class="rv-topbar">
                     <div class="rv-signal-left">
-                        <span class="rv-live-pill"><span class="rv-live-dot"></span>REM-SYNC</span>
+                        <span class="rv-live-pill"><span class="rv-live-dot"></span>DARKROOM</span>
                         <span class="rv-coord-text">31°14'N · DREAM AWAKEN</span>
                     </div>
                     <div class="rv-top-actions">
@@ -271,9 +296,8 @@ function injectModal() {
                     </div>
                 </div>
 
-                <!-- 主滚动区 -->
                 <div class="rv-scroll">
-                    <!-- 2. 银盐主视觉画报 + 原创几何星轨矢量线稿 -->
+                    <!-- 2. 银盐主视觉画报 -->
                     <div class="rv-editorial-hero">
                         <img id="rv-hero-img" class="rv-hero-backdrop" src="${settings.heroBg || DEFAULT_HERO_BG}" alt="" />
                         <div class="rv-hero-vignette"></div>
@@ -297,7 +321,7 @@ function injectModal() {
                                 <h1 class="rv-en-display">Dream Awaken.</h1>
                                 <div class="rv-cn-title-row">
                                     <span class="rv-cn-title">大梦初醒</span>
-                                    <span class="rv-hz-meta" id="rv-hero-hz">// ${curStage.hz} · ${curStage.time}</span>
+                                    <span class="rv-hz-meta">// ARCHIVE EDITION</span>
                                 </div>
                                 <p class="rv-poetic-line">所有未曾惊动白昼的吉光片羽，都在这卷银盐底片里静默显影。</p>
                             </div>
@@ -309,18 +333,63 @@ function injectModal() {
                         </div>
                     </div>
 
-                    <!-- 3. 五维梦境波段微卡片 + 声波浓度点阵 -->
-                    <div class="rv-cycle-strip" id="rv-cycle-strip">${stageCellsHtml}</div>
-
-                    <div class="rv-telemetry-row">
-                        <div class="rv-whisper-left">
-                            <span class="rv-wave-glyph">· |||l||l| ·</span>
-                            <span class="rv-whisper-text" id="rv-stage-line">${curStage.line}</span>
-                        </div>
-                        <div class="rv-dot-meter" id="rv-dot-meter" title="点击调节梦境浓度">${dotsHtml}</div>
+                    <!-- 3. 实用暗房四格控制台（手动显影 / 一键展收 / 排序 / 备份导出） -->
+                    <div class="rv-console-grid">
+                        <button class="rv-console-tile" id="rv-tile-new">
+                            <div class="rv-tile-top"><span>01 // INPUT</span><span>＋</span></div>
+                            <div class="rv-tile-title">手动显影</div>
+                            <div class="rv-tile-sub">PASTE HTML</div>
+                        </button>
+                        <button class="rv-console-tile" id="rv-tile-fold">
+                            <div class="rv-tile-top"><span>02 // VIEW</span><span>⇕</span></div>
+                            <div class="rv-tile-title">全部展收</div>
+                            <div class="rv-tile-sub" id="rv-fold-sub">EXPAND ALL</div>
+                        </button>
+                        <button class="rv-console-tile" id="rv-tile-sort">
+                            <div class="rv-tile-top"><span>03 // ORDER</span><span>⇅</span></div>
+                            <div class="rv-tile-title">时间轴序</div>
+                            <div class="rv-tile-sub" id="rv-sort-sub">NEWEST ↓</div>
+                        </button>
+                        <button class="rv-console-tile" id="rv-tile-export">
+                            <div class="rv-tile-top"><span>04 // VAULT</span><span>⤓</span></div>
+                            <div class="rv-tile-title">导出备份</div>
+                            <div class="rv-tile-sub">JSON ARCHIVE</div>
+                        </button>
                     </div>
 
-                    <!-- 4. 导航胶囊切换 + 搜索 -->
+                    <!-- 手动录入 / 编辑 HTML 抽屉 -->
+                    <div class="rv-composer-drawer" id="rv-composer">
+                        <div class="rv-composer-head">
+                            <span id="rv-comp-mode-label">MANUAL DEVELOPER // 手动录入 HTML 切片</span>
+                            <button class="rv-act-icon" id="rv-comp-cancel">✕</button>
+                        </div>
+                        <div class="rv-composer-row">
+                            <input type="text" id="rv-inp-title" class="rv-input-field" placeholder="底片标题（如：雨夜急诊室走廊）" />
+                            <input type="text" id="rv-inp-tag" class="rv-input-field" placeholder="分类频段（如：小剧场 / 书信）" />
+                        </div>
+                        <textarea id="rv-inp-html" class="rv-textarea-field" placeholder="在此粘贴完整的 HTML 代码片段（支持带 <style> 的任意花哨排版）..."></textarea>
+                        <div class="rv-composer-foot">
+                            <button class="rv-roam-btn" id="rv-comp-save">✦ 显影留存</button>
+                        </div>
+                    </div>
+
+                    <!-- 馆藏实时遥测 + 随机漫游 & 导入备份 -->
+                    <div class="rv-telemetry-bar">
+                        <div class="rv-metrics-group">
+                            <span class="rv-metric-item">FRAMES <b id="rv-m-total">00</b></span>
+                            <span class="rv-metric-sep">/</span>
+                            <span class="rv-metric-item">TAGS <b id="rv-m-tags">00</b></span>
+                            <span class="rv-metric-sep">/</span>
+                            <span class="rv-metric-item">PINNED <b id="rv-m-pins">00</b></span>
+                        </div>
+                        <div class="rv-roam-actions">
+                            <button class="rv-roam-btn" id="rv-btn-import" title="从 JSON 备份恢复底片">⤒ 导入</button>
+                            <input type="file" id="rv-import-file" accept=".json,application/json" style="display:none;" />
+                            <button class="rv-roam-btn" id="rv-btn-random">✦ 随机漫游</button>
+                        </div>
+                    </div>
+
+                    <!-- 4. 分区切换与搜索 -->
                     <div class="rv-deck-bar">
                         <div class="rv-switch-group">
                             <button class="rv-switch-btn active" data-tab="favorites">已显影底片</button>
@@ -328,17 +397,15 @@ function injectModal() {
                         </div>
                         <div class="rv-search-pill" id="rv-search-wrap">
                             <span class="rv-search-ico">⌕</span>
-                            <input type="text" id="ins-search-input" placeholder="检索底片标题、角色或频段..." />
+                            <input type="text" id="ins-search-input" placeholder="检索底片标题或标签频段..." />
                         </div>
                     </div>
 
-                    <!-- 5A. 频道筛选项 + 银盐卡片流 -->
                     <div id="ins-tab-favorites">
                         <div class="rv-tag-scroll" id="rv-tag-scroll"></div>
                         <div id="rv-card-stream"></div>
                     </div>
 
-                    <!-- 5B. 世界书静默舱 -->
                     <div id="ins-tab-worldbook" style="display:none;">
                         <div class="rv-empty">
                             世界书静默显影舱 · 待接入<br>
@@ -347,16 +414,16 @@ function injectModal() {
                     </div>
                 </div>
 
-                <!-- 6. 底部悬浮烟熏磨砂状态胶囊 -->
+                <!-- 6. 底部悬浮状态舱 -->
                 <div class="rv-bottom-capsule">
                     <div class="rv-cap-left">
-                        <span class="rv-cap-badge" id="rv-dock-stage">${curStage.name} · ${curStage.hz}</span>
-                        <span class="rv-cap-status">静默沙盒显影已就绪</span>
+                        <span class="rv-cap-badge">SANDBOX · ON</span>
+                        <span class="rv-cap-status" id="rv-dock-msg">暗房就绪 · 点击卡片可原位展开显影</span>
                     </div>
                     <span class="rv-cap-right" id="rv-dock-count">00 FRAMES</span>
                 </div>
 
-                <!-- 7. 独立暗房全幅精读窗 -->
+                <!-- 7. 暗房独立观片窗 -->
                 <div class="rv-viewer-mask" id="rv-viewer-mask">
                     <div class="rv-viewer-dialog">
                         <div class="rv-viewer-head">
@@ -389,7 +456,7 @@ function injectModal() {
         if (e.target === this) closeModal();
     });
 
-    // 冷雾白昼 (MIST) / 暗夜银盐 (NOIR) 一键切换
+    // 雾银 / 暗夜切换
     $("#rv-theme-btn").on("click", () => {
         const next = settings.theme === "noir" ? "mist" : "noir";
         settings.theme = next;
@@ -398,7 +465,7 @@ function injectModal() {
         saveSettingsDebounced();
     });
 
-    // 自由上传主视觉银盐底图
+    // 更换底图
     $("#rv-change-bg").on("click", () => $("#rv-bg-file").trigger("click"));
     $("#rv-bg-file").on("change", function (e) {
         const file = e.target.files && e.target.files[0];
@@ -412,29 +479,119 @@ function injectModal() {
         reader.readAsDataURL(file);
     });
 
-    // 五维梦境波段点击联动
-    $("#rv-cycle-strip").on("click", ".rv-cycle-cell", function () {
-        $(".rv-cycle-cell").removeClass("active");
-        $(this).addClass("active");
-        const key = $(this).data("key");
-        const found = SLEEP_STAGES.find(s => s.key === key) || SLEEP_STAGES[3];
-        settings.stage = found.key;
-        $("#rv-stage-line").text(found.line);
-        $("#rv-hero-hz").text(`// ${found.hz} · ${found.time}`);
-        $("#rv-dock-stage").text(`${found.name} · ${found.hz}`);
+    // 控制台 01：手动显影开关 & 保存
+    const closeComposer = () => {
+        editingId = null;
+        $("#rv-composer").removeClass("open");
+        $("#rv-tile-new").removeClass("active");
+        $("#rv-inp-title, #rv-inp-tag, #rv-inp-html").val("");
+    };
+
+    $("#rv-tile-new").on("click", () => {
+        if ($("#rv-composer").hasClass("open") && !editingId) {
+            closeComposer();
+        } else {
+            editingId = null;
+            $("#rv-comp-mode-label").text("MANUAL DEVELOPER // 手动录入 HTML 切片");
+            $("#rv-inp-title, #rv-inp-tag, #rv-inp-html").val("");
+            $("#rv-composer").addClass("open");
+            $("#rv-tile-new").addClass("active");
+        }
+    });
+    $("#rv-comp-cancel").on("click", closeComposer);
+
+    $("#rv-comp-save").on("click", () => {
+        const title = ($("#rv-inp-title").val() || "").trim() || "未命名银盐切片";
+        const tag = ($("#rv-inp-tag").val() || "").trim() || "手记切片";
+        const html = ($("#rv-inp-html").val() || "").trim();
+        if (!html) {
+            $("#rv-dock-msg").text("请先贴入需要显影的 HTML 内容");
+            return;
+        }
+        if (editingId) {
+            const target = settings.items.find(i => i.id === editingId);
+            if (target) {
+                target.title = title;
+                target.tag = tag;
+                target.html = html;
+            }
+        } else {
+            settings.items.unshift({
+                id: "rv-" + Date.now(),
+                title,
+                tag,
+                sourceNote: "MANUAL // 35MM",
+                pinned: false,
+                expanded: true,
+                html,
+                createdAt: Date.now()
+            });
+        }
         saveSettingsDebounced();
+        closeComposer();
+        renderStream($("#ins-search-input").val() || "");
+        $("#rv-dock-msg").text(`已留存底片：「${title}」`);
     });
 
-    // 点阵浓度调节
-    $("#rv-dot-meter").on("click", function () {
-        settings.depth = ((settings.depth || 4) % 5) + 1;
-        $(this).find(".rv-meter-dot").each((i, el) => {
-            $(el).toggleClass("on", i < settings.depth);
-        });
+    // 控制台 02：全部展开 / 折叠
+    $("#rv-tile-fold").on("click", () => {
+        const anyExp = (settings.items || []).some(i => i.expanded);
+        (settings.items || []).forEach(i => { i.expanded = !anyExp; });
         saveSettingsDebounced();
+        renderStream($("#ins-search-input").val() || "");
     });
 
-    // 分区切换
+    // 控制台 03：时间正倒序切换
+    $("#rv-tile-sort").on("click", () => {
+        settings.sortOrder = settings.sortOrder === "oldest" ? "newest" : "oldest";
+        saveSettingsDebounced();
+        renderStream($("#ins-search-input").val() || "");
+    });
+
+    // 控制台 04：一键导出 JSON 备份
+    $("#rv-tile-export").on("click", () => {
+        const payload = JSON.stringify(settings.items || [], null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `dream-awaken-backup-${formatCodeDate(Date.now())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        $("#rv-dock-msg").text("已导出暗房馆藏 JSON 备份");
+    });
+
+    // 导入 JSON 恢复
+    $("#rv-btn-import").on("click", () => $("#rv-import-file").trigger("click"));
+    $("#rv-import-file").on("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const parsed = JSON.parse(ev.target.result);
+                if (Array.isArray(parsed)) {
+                    settings.items = [...parsed, ...(settings.items || [])];
+                    saveSettingsDebounced();
+                    renderStream();
+                    $("#rv-dock-msg").text(`成功导入 ${parsed.length} 张底片`);
+                }
+            } catch (err) {
+                $("#rv-dock-msg").text("JSON 文件格式有误，未能导入");
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+    });
+
+    // 随机漫游抽选一张旧梦
+    $("#rv-btn-random").on("click", () => {
+        const arr = settings.items || [];
+        if (!arr.length) return;
+        const pick = arr[Math.floor(Math.random() * arr.length)];
+        openDarkroomViewer(pick, "RANDOM ROAM");
+    });
+
     $(".rv-switch-btn").on("click", function () {
         $(".rv-switch-btn").removeClass("active");
         $(this).addClass("active");
