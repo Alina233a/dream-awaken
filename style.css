@@ -1,32 +1,31 @@
 /* ==========================================================================
-   大梦初醒 · Dream Awaken — 原创「枕边标本与梦境显影」多组件 Ins 美学
+   大梦初醒 · Dream Awaken — Monochrome Silver-Halide & Micro-Telemetry UI
+   100% Original Architecture · Crisp Editorial Contrast · Mobile & Desktop
    ========================================================================== */
 
 #ins-theater-overlay {
-    --da-canvas: #f5f1eb;
-    --da-canvas-sub: #ece6dd;
-    --da-paper: #fffdf9;
-    --da-ink: #2b2623;
-    --da-ink-mid: #6e655e;
-    --da-ink-light: #a69c93;
-    --da-accent: #8e7662;
-    --da-accent-soft: rgba(142, 118, 98, 0.14);
-    --da-rose: #c7a9a3;
-    --da-sage: #a7b5a8;
-    --da-amber: #cbb598;
-    --da-border: rgba(95, 80, 65, 0.12);
-    --da-border-dash: rgba(95, 80, 65, 0.22);
-    --da-serif: "Songti SC", "Noto Serif SC", "STSong", "Georgia", serif;
-    --da-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --rv-bg: #f3f3f1;
+    --rv-bg-elevated: rgba(255, 255, 255, 0.86);
+    --rv-surface: #ffffff;
+    --rv-glass-dark: linear-gradient(135deg, rgba(28, 28, 27, 0.92) 0%, rgba(48, 47, 45, 0.88) 55%, rgba(22, 22, 21, 0.95) 100%);
+    --rv-ink: #151514;
+    --rv-ink-sec: #5c5b57;
+    --rv-ink-muted: #989690;
+    --rv-line: rgba(21, 21, 20, 0.09);
+    --rv-line-strong: rgba(21, 21, 20, 0.22);
+    --rv-pill-bg: rgba(21, 21, 20, 0.045);
+    --rv-serif: "Didot", "Bodoni MT", "Playfair Display", "Georgia", "Noto Serif SC", "Songti SC", serif;
+    --rv-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --rv-mono: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
 
     position: fixed;
     left: 0;
     right: 0;
     top: var(--da-vv-top, 0px);
     height: var(--da-vv-height, 100dvh);
-    background: rgba(32, 28, 25, 0.36);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(12, 12, 12, 0.48);
+    backdrop-filter: blur(16px) saturate(110%);
+    -webkit-backdrop-filter: blur(16px) saturate(110%);
     z-index: 9999;
     display: flex;
     align-items: center;
@@ -34,24 +33,24 @@
     padding: 24px;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-    font-family: var(--da-sans);
-    color: var(--da-ink);
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+    font-family: var(--rv-sans);
+    color: var(--rv-ink);
     box-sizing: border-box;
 }
 
-/* 夜间暖雾阅读模式（原创昼夜切换微交互） */
-#ins-theater-overlay[data-ambience="dusk"] {
-    --da-canvas: #23201e;
-    --da-canvas-sub: #2d2926;
-    --da-paper: #2c2825;
-    --da-ink: #ede7e0;
-    --da-ink-mid: #b5aba1;
-    --da-ink-light: #7f766d;
-    --da-accent: #c9b199;
-    --da-accent-soft: rgba(201, 177, 153, 0.15);
-    --da-border: rgba(255, 245, 235, 0.09);
-    --da-border-dash: rgba(255, 245, 235, 0.18);
+/* 暗夜银盐模式（高冷黑底银线质感） */
+#ins-theater-overlay[data-theme="noir"] {
+    --rv-bg: #111110;
+    --rv-bg-elevated: rgba(26, 26, 25, 0.86);
+    --rv-surface: #191918;
+    --rv-glass-dark: linear-gradient(135deg, rgba(242, 241, 238, 0.95) 0%, rgba(210, 208, 203, 0.9) 100%);
+    --rv-ink: #f2f1ed;
+    --rv-ink-sec: #a8a6a0;
+    --rv-ink-muted: #6b6964;
+    --rv-line: rgba(255, 255, 255, 0.09);
+    --rv-line-strong: rgba(255, 255, 255, 0.22);
+    --rv-pill-bg: rgba(255, 255, 255, 0.06);
 }
 
 #ins-theater-overlay *,
@@ -73,21 +72,19 @@
     visibility: visible;
 }
 
-/* 主手账窗口：亚麻棉纸质感 */
-.da-atelier-window {
+/* 主视窗：冷雾银灰底 + 细腻胶片微噪点 */
+.rv-frame {
     width: 100%;
-    max-width: 540px;
-    height: min(90vh, 880px);
-    background: var(--da-canvas);
-    background-image:
-        linear-gradient(90deg, rgba(140, 120, 100, 0.025) 1px, transparent 1px),
-        linear-gradient(rgba(140, 120, 100, 0.025) 1px, transparent 1px);
-    background-size: 24px 24px;
-    border-radius: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.65);
+    max-width: 500px;
+    height: min(91vh, 890px);
+    background: var(--rv-bg);
+    background-image: radial-gradient(var(--rv-line) 0.75px, transparent 0.75px);
+    background-size: 16px 16px;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
     box-shadow:
-        0 30px 70px -12px rgba(24, 19, 15, 0.28),
-        0 6px 20px rgba(24, 19, 15, 0.08);
+        0 40px 90px -20px rgba(0, 0, 0, 0.42),
+        0 12px 32px -8px rgba(0, 0, 0, 0.16);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -96,349 +93,405 @@
     transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
 }
 
-#ins-theater-overlay[data-device="desktop"] .da-atelier-window {
-    max-width: 800px;
+#ins-theater-overlay[data-theme="noir"] .rv-frame {
+    border-color: rgba(255, 255, 255, 0.12);
 }
 
-#ins-theater-overlay.active .da-atelier-window {
+#ins-theater-overlay[data-device="desktop"] .rv-frame {
+    max-width: 820px;
+}
+
+#ins-theater-overlay.active .rv-frame {
     transform: translateY(0) scale(1);
 }
 
-/* ==================== 1. 原创顶栏：月相星轨徽章 + 昼夜调光器 ==================== */
-.da-masthead {
-    padding: 18px 22px 14px;
+/* ==================== 1. 顶部精密遥测状态栏 ==================== */
+.rv-topbar {
+    padding: 15px 20px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--da-border);
-    background: color-mix(in srgb, var(--da-canvas) 86%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    z-index: 10;
+    gap: 10px;
+    background: color-mix(in srgb, var(--rv-bg) 82%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--rv-line);
+    z-index: 20;
     flex-shrink: 0;
 }
 
-.da-brand-cluster {
+.rv-signal-left {
     display: flex;
     align-items: center;
-    gap: 12px;
-}
-
-.da-astrolabe-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1px dashed var(--da-accent);
-    background: var(--da-paper);
-    color: var(--da-accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.da-brand-titles {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.da-main-name {
-    font-family: var(--da-serif);
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: 2px;
-    color: var(--da-ink);
-}
-
-.da-sub-motto {
-    font-size: 10px;
-    letter-spacing: 1.6px;
-    color: var(--da-ink-light);
-}
-
-.da-head-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.da-ambience-pill {
-    height: 32px;
-    padding: 0 12px !important;
-    border-radius: 999px !important;
-    border: 1px solid var(--da-border) !important;
-    background: var(--da-paper) !important;
-    color: var(--da-ink-mid) !important;
-    font-size: 11.5px !important;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.da-ambience-pill:hover {
-    border-color: var(--da-accent) !important;
-    color: var(--da-ink) !important;
-}
-
-.da-close-circle {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--da-border) !important;
-    background: var(--da-paper) !important;
-    color: var(--da-ink-mid) !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    padding: 0 !important;
-}
-
-.da-close-circle:hover {
-    background: var(--da-canvas-sub) !important;
-    color: var(--da-ink) !important;
-    transform: rotate(90deg);
-}
-
-/* 主滚动区 */
-.da-journal-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 18px 22px 34px;
-    -webkit-overflow-scrolling: touch;
-}
-
-.da-journal-scroll::-webkit-scrollbar {
-    width: 5px;
-}
-.da-journal-scroll::-webkit-scrollbar-thumb {
-    background: rgba(140, 120, 100, 0.24);
-    border-radius: 99px;
-}
-
-/* ==================== 2. 原创主视觉：和纸胶带拍立得相纸 + 枕边序言并排夹 ==================== */
-.da-polaroid-stage {
-    background: var(--da-paper);
-    border: 1px solid var(--da-border);
-    border-radius: 24px;
-    padding: 18px;
-    display: grid;
-    grid-template-columns: 148px 1fr;
-    gap: 18px;
-    align-items: center;
-    position: relative;
-    margin-bottom: 14px;
-    box-shadow: 0 10px 26px -8px rgba(45, 35, 25, 0.06);
-}
-
-#ins-theater-overlay[data-device="desktop"] .da-polaroid-stage {
-    grid-template-columns: 185px 1fr;
-    padding: 22px 24px;
-    gap: 24px;
-}
-
-@media (max-width: 440px) {
-    .da-polaroid-stage {
-        grid-template-columns: 118px 1fr;
-        gap: 14px;
-        padding: 15px;
-    }
-}
-
-/* 倾斜拍立得白边相纸 + 顶部半透明和纸胶带 */
-.da-polaroid-frame {
-    background: #ffffff;
-    padding: 7px 7px 22px;
-    border-radius: 6px;
-    box-shadow: 0 8px 20px rgba(35, 28, 22, 0.12);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    transform: rotate(-2.2deg);
-    transition: transform 0.35s ease;
-    position: relative;
-    cursor: pointer;
-}
-
-.da-polaroid-frame:hover {
-    transform: rotate(0deg) scale(1.02);
-}
-
-/* 和纸胶带贴条 */
-.da-washi-tape {
-    position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%) rotate(3deg);
-    width: 56px;
-    height: 16px;
-    background: rgba(212, 193, 172, 0.62);
-    backdrop-filter: blur(2px);
-    border-left: 1px dashed rgba(255, 255, 255, 0.6);
-    border-right: 1px dashed rgba(255, 255, 255, 0.6);
-    z-index: 2;
-    pointer-events: none;
-}
-
-.da-polaroid-photo {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 3px;
-    overflow: hidden;
-    background: linear-gradient(135deg, #dfd5c8, #bfb09f);
-    position: relative;
-}
-
-.da-polaroid-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    filter: sepia(12%) contrast(0.98) brightness(0.97);
-}
-
-.da-polaroid-caption {
-    position: absolute;
-    bottom: 5px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-family: "Georgia", serif;
-    font-style: italic;
-    font-size: 9.5px;
-    color: #8b7e72;
-    letter-spacing: 0.8px;
-}
-
-.da-prologue-box {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    gap: 9px;
     min-width: 0;
 }
 
-.da-chapter-chip {
-    align-self: flex-start;
-    font-size: 10px;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--da-accent-soft);
-    color: var(--da-accent);
-    font-weight: 600;
-}
-
-.da-prologue-heading {
-    font-family: var(--da-serif);
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1.35;
-    margin: 0;
-    color: var(--da-ink);
-}
-
-.da-prologue-verse {
-    font-size: 12.5px;
-    line-height: 1.7;
-    color: var(--da-ink-mid);
-    margin: 0;
-}
-
-/* 三格迷你手账印章数据 */
-.da-stats-trio {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding-top: 8px;
-    margin-top: 2px;
-    border-top: 1px dashed var(--da-border-dash);
-    flex-wrap: wrap;
-}
-
-.da-stat-cell {
-    display: flex;
-    flex-direction: column;
-}
-
-.da-stat-val {
-    font-family: var(--da-serif);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--da-ink);
-}
-
-.da-stat-key {
-    font-size: 10px;
-    color: var(--da-ink-light);
-    letter-spacing: 0.6px;
-}
-
-/* ==================== 3. 原创微交互组件：清醒度调频尺 + 香氛书签流 ==================== */
-.da-lucidity-bar {
-    background: var(--da-paper);
-    border: 1px solid var(--da-border);
-    border-radius: 18px;
-    padding: 12px 16px;
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.da-lucid-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.da-lucid-title {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: var(--da-ink-mid);
-}
-
-.da-scale-track {
+.rv-live-pill {
     display: inline-flex;
     align-items: center;
-    background: var(--da-canvas);
-    padding: 3px;
+    gap: 6px;
+    padding: 3px 9px;
     border-radius: 999px;
-    border: 1px solid var(--da-border);
-    gap: 3px;
+    border: 1px solid var(--rv-line-strong);
+    font-family: var(--rv-mono);
+    font-size: 9.5px;
+    letter-spacing: 1.4px;
+    color: var(--rv-ink);
+    background: var(--rv-surface);
 }
 
-.da-scale-node {
-    padding: 4px 11px !important;
+.rv-live-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--rv-ink);
+}
+
+.rv-coord-text {
+    font-family: var(--rv-mono);
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    color: var(--rv-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rv-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.rv-mini-pill-btn {
+    height: 28px;
+    padding: 0 11px !important;
     border-radius: 999px !important;
-    border: none !important;
-    background: transparent !important;
-    color: var(--da-ink-mid) !important;
-    font-size: 11px !important;
+    border: 1px solid var(--rv-line-strong) !important;
+    background: var(--rv-surface) !important;
+    color: var(--rv-ink) !important;
+    font-family: var(--rv-mono) !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.6px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     transition: all 0.2s ease;
 }
 
-.da-scale-node.active {
-    background: var(--da-accent) !important;
-    color: #fffdf9 !important;
-    font-weight: 500;
+.rv-mini-pill-btn:hover {
+    background: var(--rv-ink) !important;
+    color: var(--rv-surface) !important;
 }
 
-.da-lucid-whisper {
-    font-family: var(--da-serif);
-    font-size: 11.5px;
-    color: var(--da-ink-light);
+.rv-icon-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--rv-line-strong) !important;
+    background: var(--rv-surface) !important;
+    color: var(--rv-ink) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px !important;
+    padding: 0 !important;
+    transition: all 0.2s ease;
+}
+
+.rv-icon-circle:hover {
+    transform: rotate(90deg);
+    background: var(--rv-ink) !important;
+    color: var(--rv-surface) !important;
+}
+
+/* 主滚动画布 */
+.rv-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 84px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.rv-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+.rv-scroll::-webkit-scrollbar-thumb {
+    background: var(--rv-line-strong);
+    border-radius: 99px;
+}
+
+/* ==================== 2. 主视觉：银盐暗房画报 + 精密星轨几何叠印 ==================== */
+.rv-editorial-hero {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #141413;
+    color: #f4f3ef;
+    margin-bottom: 12px;
+    border: 1px solid var(--rv-line-strong);
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.24);
+}
+
+.rv-hero-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.18) brightness(0.52);
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+}
+
+.rv-editorial-hero:hover .rv-hero-backdrop {
+    transform: scale(1.03);
+    filter: grayscale(100%) contrast(1.15) brightness(0.6);
+}
+
+/* 渐晕暗角遮罩，保证白字如刀刻般清晰 */
+.rv-hero-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 15, 14, 0.25) 0%, rgba(15, 15, 14, 0.65) 55%, rgba(15, 15, 14, 0.92) 100%);
+    pointer-events: none;
+}
+
+/* 右侧精密几何星轨矢量水印（致敬高定仪器线稿美学，100% 原创星盘结构） */
+.rv-astrolabe-watermark {
+    position: absolute;
+    right: -18px;
+    bottom: -24px;
+    width: 190px;
+    height: 190px;
+    color: rgba(255, 255, 255, 0.17);
+    pointer-events: none;
+}
+
+.rv-hero-inner {
+    position: relative;
+    z-index: 2;
+    padding: 18px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 206px;
+}
+
+#ins-theater-overlay[data-device="desktop"] .rv-hero-inner {
+    min-height: 230px;
+    padding: 22px 26px;
+}
+
+.rv-hero-toprow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.rv-serial-tag {
+    font-family: var(--rv-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(244, 243, 239, 0.72);
+    text-transform: uppercase;
+}
+
+.rv-upload-chip {
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.26) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(8px);
+    color: #f4f3ef !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.rv-upload-chip:hover {
+    background: rgba(255, 255, 255, 0.24) !important;
+}
+
+.rv-hero-main {
+    margin-top: 24px;
+}
+
+.rv-en-display {
+    font-family: var(--rv-serif);
+    font-size: 32px;
+    font-weight: 400;
     font-style: italic;
+    letter-spacing: 0.6px;
+    line-height: 1.05;
+    margin: 0 0 6px;
+    color: #ffffff;
 }
 
-/* 主功能胶囊切换 + 极简羽毛笔搜索栏 */
-.da-control-deck {
+.rv-cn-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.rv-cn-title {
+    font-family: var(--rv-serif);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #f4f3ef;
+}
+
+.rv-hz-meta {
+    font-family: var(--rv-mono);
+    font-size: 10.5px;
+    color: rgba(244, 243, 239, 0.6);
+    letter-spacing: 1px;
+}
+
+.rv-poetic-line {
+    font-size: 12px;
+    color: rgba(244, 243, 239, 0.76);
+    letter-spacing: 0.5px;
+    margin: 0;
+    max-width: 85%;
+    line-height: 1.6;
+}
+
+.rv-hero-bottom-telemetry {
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--rv-mono);
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    color: rgba(244, 243, 239, 0.65);
+}
+
+/* ==================== 3. 多组件微缩生态：五段梦境波段格 + 能量点阵条 ==================== */
+.rv-cycle-strip {
+    background: var(--rv-bg-elevated);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--rv-line);
+    border-radius: 18px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+}
+
+.rv-cycle-cell {
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    border-radius: 12px !important;
+    padding: 7px 4px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--rv-ink-sec) !important;
+}
+
+.rv-cycle-cell:hover {
+    background: var(--rv-pill-bg) !important;
+}
+
+.rv-cycle-cell.active {
+    background: var(--rv-ink) !important;
+    color: var(--rv-surface) !important;
+}
+
+.rv-cycle-time {
+    font-family: var(--rv-mono);
+    font-size: 9.5px;
+    opacity: 0.72;
+}
+
+.rv-cycle-name {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.rv-cycle-hz {
+    font-family: var(--rv-mono);
+    font-size: 9px;
+    opacity: 0.65;
+}
+
+/* 声波语录 + 浓度点阵双拼微胶囊 */
+.rv-telemetry-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--rv-bg-elevated);
+    border: 1px solid var(--rv-line);
+    border-radius: 16px;
+    padding: 10px 15px;
+    margin-bottom: 14px;
+}
+
+.rv-whisper-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--rv-ink-sec);
+    min-width: 0;
+}
+
+.rv-wave-glyph {
+    font-family: var(--rv-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--rv-ink-muted);
+    flex-shrink: 0;
+}
+
+.rv-whisper-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--rv-serif);
+    letter-spacing: 0.4px;
+}
+
+.rv-dot-meter {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.rv-meter-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.2px solid var(--rv-ink);
+    background: transparent;
+    transition: all 0.18s ease;
+}
+
+.rv-meter-dot.on {
+    background: var(--rv-ink);
+}
+
+/* ==================== 4. 导航切换胶囊 + 极简搜索框 + 标签流 ==================== */
+.rv-deck-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -447,321 +500,391 @@
     flex-wrap: wrap;
 }
 
-.da-mode-tabs {
+.rv-switch-group {
     display: inline-flex;
-    gap: 8px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--rv-pill-bg);
+    border: 1px solid var(--rv-line);
+    gap: 3px;
 }
 
-.da-tab-pill {
-    padding: 7px 16px !important;
+.rv-switch-btn {
+    padding: 6px 15px !important;
     border-radius: 999px !important;
-    border: 1px solid var(--da-border) !important;
-    background: var(--da-paper) !important;
-    color: var(--da-ink-mid) !important;
-    font-size: 12.5px !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--rv-ink-sec) !important;
+    font-size: 12px !important;
     font-weight: 500 !important;
+    letter-spacing: 0.4px;
     cursor: pointer;
-    transition: all 0.22s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    transition: all 0.2s ease;
 }
 
-.da-tab-pill.active {
-    background: var(--da-ink) !important;
-    color: var(--da-paper) !important;
-    border-color: var(--da-ink) !important;
+.rv-switch-btn.active {
+    background: var(--rv-ink) !important;
+    color: var(--rv-surface) !important;
 }
 
-.da-feather-search {
+.rv-search-pill {
     position: relative;
-    flex: 1 1 200px;
+    flex: 1 1 190px;
     max-width: 260px;
 }
 
 @media (max-width: 560px) {
-    .da-feather-search {
+    .rv-search-pill {
         max-width: 100%;
         flex: 1 1 100%;
     }
 }
 
-.da-feather-search input {
+.rv-search-pill input {
     width: 100% !important;
-    height: 34px !important;
-    padding: 0 14px 0 32px !important;
+    height: 33px !important;
+    padding: 0 12px 0 30px !important;
     border-radius: 999px !important;
-    border: 1px solid var(--da-border) !important;
-    background: var(--da-paper) !important;
-    color: var(--da-ink) !important;
-    font-size: 12.5px !important;
+    border: 1px solid var(--rv-line-strong) !important;
+    background: var(--rv-surface) !important;
+    color: var(--rv-ink) !important;
+    font-size: 12px !important;
     outline: none !important;
 }
 
-.da-feather-search input:focus {
-    border-color: var(--da-accent) !important;
-}
-
-.da-feather-icon {
+.rv-search-ico {
     position: absolute;
     left: 11px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--da-ink-light);
-    pointer-events: none;
     font-size: 12px;
+    color: var(--rv-ink-muted);
+    pointer-events: none;
 }
 
-/* 香氛丝带标签快速筛选条 */
-.da-scent-ribbon {
+/* 频道角色/分类标签胶囊带 */
+.rv-tag-scroll {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     overflow-x: auto;
     padding-bottom: 6px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     scrollbar-width: none;
 }
-.da-scent-ribbon::-webkit-scrollbar {
+.rv-tag-scroll::-webkit-scrollbar {
     display: none;
 }
 
-.da-scent-chip {
-    padding: 4px 12px !important;
+.rv-filter-chip {
+    padding: 4px 11px !important;
     border-radius: 999px !important;
-    border: 1px dashed var(--da-border-dash) !important;
-    background: transparent !important;
-    color: var(--da-ink-mid) !important;
-    font-size: 11.5px !important;
+    border: 1px solid var(--rv-line) !important;
+    background: var(--rv-surface) !important;
+    color: var(--rv-ink-sec) !important;
+    font-family: var(--rv-mono) !important;
+    font-size: 11px !important;
     white-space: nowrap;
     cursor: pointer;
     transition: all 0.18s ease;
 }
 
-.da-scent-chip.active,
-.da-scent-chip:hover {
-    background: var(--da-accent-soft) !important;
-    border-style: solid !important;
-    border-color: var(--da-accent) !important;
-    color: var(--da-ink) !important;
+.rv-filter-chip.active,
+.rv-filter-chip:hover {
+    border-color: var(--rv-ink) !important;
+    background: var(--rv-ink) !important;
+    color: var(--rv-surface) !important;
 }
 
-/* ==================== 4. 原创卡片：邮票齿孔侧封 · 梦境切片标本卡 ==================== */
-#da-specimen-list {
+/* ==================== 5. 银盐底片显影卡片列表 ==================== */
+#rv-card-stream {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
-.da-specimen-card {
-    background: var(--da-paper);
-    border: 1px solid var(--da-border);
+.rv-film-card {
+    background: var(--rv-surface);
+    border: 1px solid var(--rv-line);
     border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 6px 20px -6px rgba(40, 30, 20, 0.05);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-    position: relative;
+    padding: 15px 16px;
+    transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.025);
 }
 
-/* 左侧莫兰迪香氛色带装帧线 */
-.da-specimen-card::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 14px;
-    bottom: 14px;
-    width: 3.5px;
-    border-radius: 0 4px 4px 0;
-    background: var(--da-accent);
+.rv-film-card:hover {
+    border-color: var(--rv-line-strong);
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08);
 }
-.da-specimen-card[data-scent="rose"]::before { background: var(--da-rose); }
-.da-specimen-card[data-scent="sage"]::before { background: var(--da-sage); }
-.da-specimen-card[data-scent="amber"]::before { background: var(--da-amber); }
 
-.da-specimen-head {
-    padding: 15px 18px 13px 20px;
+.rv-card-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 13px;
     cursor: pointer;
 }
 
-.da-wax-seal {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #d8c3ae, #9e846c);
-    color: #fffdf9;
-    font-family: var(--da-serif);
-    font-size: 14px;
-    font-weight: 600;
+/* 方形银盐微缩影格 */
+.rv-contact-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    overflow: hidden;
+    background: var(--rv-pill-bg);
+    border: 1px solid var(--rv-line);
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 3px 8px rgba(90, 70, 50, 0.16);
-    flex-shrink: 0;
+    font-family: var(--rv-serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--rv-ink);
+    position: relative;
 }
 
-.da-specimen-info {
+.rv-contact-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.1);
+}
+
+.rv-card-body-meta {
     flex: 1;
     min-width: 0;
 }
 
-.da-specimen-topline {
+.rv-card-eyebrow {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 3px;
+    gap: 7px;
+    margin-bottom: 4px;
     flex-wrap: wrap;
 }
 
-.da-dream-no {
+.rv-frame-code {
+    font-family: var(--rv-mono);
     font-size: 10px;
-    letter-spacing: 1.4px;
-    color: var(--da-accent);
-    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--rv-ink-muted);
 }
 
-.da-tag-badge {
-    font-size: 10.5px;
-    padding: 1px 9px;
+.rv-pill-tag {
+    font-size: 10px;
+    padding: 1px 8px;
     border-radius: 999px;
-    background: var(--da-canvas);
-    color: var(--da-ink-mid);
-    border: 1px solid var(--da-border);
+    background: var(--rv-pill-bg);
+    border: 1px solid var(--rv-line);
+    color: var(--rv-ink-sec);
 }
 
-.da-specimen-title {
-    font-family: var(--da-serif);
-    font-size: 16px;
+.rv-card-title {
+    font-family: var(--rv-serif);
+    font-size: 15.5px;
     font-weight: 600;
-    color: var(--da-ink);
-    margin-bottom: 2px;
-    word-break: break-word;
+    color: var(--rv-ink);
+    margin: 0 0 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.da-specimen-sub {
-    font-size: 11.5px;
-    color: var(--da-ink-light);
+.rv-card-subline {
+    font-family: var(--rv-mono);
+    font-size: 10.5px;
+    color: var(--rv-ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
-.da-specimen-tools {
+.rv-card-actions {
     display: flex;
     align-items: center;
     gap: 5px;
     flex-shrink: 0;
 }
 
-.da-tool-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 10px;
+.rv-act-pill {
+    height: 28px;
+    padding: 0 11px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--rv-line-strong) !important;
+    background: transparent !important;
+    color: var(--rv-ink) !important;
+    font-size: 11px !important;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.18s ease;
+}
+
+.rv-act-pill:hover {
+    background: var(--rv-ink) !important;
+    color: var(--rv-surface) !important;
+}
+
+.rv-act-del {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
     border: 1px solid transparent !important;
     background: transparent !important;
-    color: var(--da-ink-mid) !important;
+    color: var(--rv-ink-muted) !important;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.18s;
     padding: 0 !important;
+    font-size: 12px !important;
 }
 
-.da-tool-btn:hover {
-    background: var(--da-canvas) !important;
-    border-color: var(--da-border) !important;
-    color: var(--da-ink) !important;
+.rv-act-del:hover {
+    border-color: rgba(190, 70, 70, 0.3) !important;
+    color: #c94a4a !important;
+    background: rgba(201, 74, 74, 0.08) !important;
 }
 
-.da-tool-btn.danger:hover {
-    background: #fdf0f0 !important;
-    color: #b55454 !important;
-}
-
-/* 撕纸虚线隔断 + 沙盒画布内页 */
-.da-specimen-canvas-wrap {
-    margin: 0 14px 14px 16px;
-    padding: 12px 6px 6px;
-    border-top: 1px dashed var(--da-border-dash);
+/* 展开的沙盒显影区 */
+.rv-sandbox-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--rv-line-strong);
     display: none;
 }
 
-.da-specimen-card.open .da-specimen-canvas-wrap {
+.rv-film-card.expanded .rv-sandbox-box {
     display: block;
 }
 
 .ins-html-frame {
     width: 100%;
     border: none;
-    border-radius: 12px;
+    border-radius: 14px;
     background: transparent;
     display: block;
     min-height: 68px;
 }
 
-/* ==================== 5. 原创沉浸显影灯箱（Lightbox 独立观片台） ==================== */
-.da-lightbox {
+/* ==================== 6. 底部悬浮烟熏黑磨砂状态舱（Floating Smoked Glass Capsule） ==================== */
+.rv-bottom-capsule {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    height: 46px;
+    border-radius: 999px;
+    background: var(--rv-glass-dark);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--rv-surface);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+    z-index: 25;
+    font-family: var(--rv-mono);
+    font-size: 11px;
+}
+
+.rv-cap-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.rv-cap-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.25);
+    font-size: 9.5px;
+    letter-spacing: 1px;
+}
+
+.rv-cap-status {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--rv-sans);
+    font-size: 11.5px;
+    opacity: 0.9;
+}
+
+.rv-cap-right {
+    letter-spacing: 1px;
+    font-size: 10.5px;
+    opacity: 0.75;
+    flex-shrink: 0;
+}
+
+/* ==================== 7. 暗房独立精读观片窗（Darkroom Viewer Modal） ==================== */
+.rv-viewer-mask {
     position: absolute;
     inset: 0;
-    background: rgba(25, 21, 18, 0.55);
-    backdrop-filter: blur(8px);
-    z-index: 30;
+    background: rgba(10, 10, 10, 0.62);
+    backdrop-filter: blur(10px);
+    z-index: 40;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 18px;
 }
 
-.da-lightbox.open {
+.rv-viewer-mask.open {
     display: flex;
 }
 
-.da-lightbox-sheet {
+.rv-viewer-dialog {
     width: 100%;
-    max-width: 620px;
+    max-width: 640px;
     max-height: 86%;
-    background: var(--da-paper);
+    background: var(--rv-surface);
+    border: 1px solid var(--rv-line-strong);
     border-radius: 24px;
-    border: 1px solid var(--da-border);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
 
-.da-lightbox-bar {
+.rv-viewer-head {
     padding: 14px 18px;
-    border-bottom: 1px dashed var(--da-border-dash);
+    border-bottom: 1px solid var(--rv-line);
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-.da-lightbox-body {
+.rv-viewer-body {
     padding: 16px 18px 20px;
     overflow-y: auto;
     flex: 1;
 }
 
-.da-empty-state {
+.rv-empty {
     text-align: center;
-    padding: 46px 22px;
-    background: color-mix(in srgb, var(--da-paper) 70%, transparent);
-    border: 1px dashed var(--da-border-dash);
-    border-radius: 22px;
-    color: var(--da-ink-mid);
+    padding: 46px 20px;
+    border: 1px dashed var(--rv-line-strong);
+    border-radius: 20px;
+    color: var(--rv-ink-muted);
+    font-family: var(--rv-serif);
+    font-size: 14px;
 }
 
 /* ==========================================================================
-   手机端 100% 满屏贴合视口适配（无顶部黑边）
+   手机端 100% 满屏无黑边沉浸适配
    ========================================================================== */
 #ins-theater-overlay[data-device="mobile"] {
     padding: 0;
     align-items: stretch;
 }
 
-#ins-theater-overlay[data-device="mobile"] .da-atelier-window {
+#ins-theater-overlay[data-device="mobile"] .rv-frame {
     max-width: 100%;
     width: 100%;
     height: 100%;
@@ -771,19 +894,19 @@
     transform: translateY(16px);
 }
 
-#ins-theater-overlay[data-device="mobile"].active .da-atelier-window {
+#ins-theater-overlay[data-device="mobile"].active .rv-frame {
     transform: translateY(0);
 }
 
-#ins-theater-overlay[data-device="mobile"] .da-masthead {
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+#ins-theater-overlay[data-device="mobile"] .rv-topbar {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 11px;
 }
 
-#ins-theater-overlay[data-device="mobile"] .da-journal-scroll {
-    padding: 14px 15px calc(28px + env(safe-area-inset-bottom, 0px));
+#ins-theater-overlay[data-device="mobile"] .rv-scroll {
+    padding: 14px 15px calc(82px + env(safe-area-inset-bottom, 0px));
 }
 
-#ins-theater-overlay[data-device="mobile"] .da-feather-search input {
+#ins-theater-overlay[data-device="mobile"] .rv-search-pill input {
     font-size: 16px !important;
     height: 38px !important;
 }
@@ -792,7 +915,7 @@
     #ins-theater-overlay:not([data-device="desktop"]) {
         padding: 0;
     }
-    #ins-theater-overlay:not([data-device="desktop"]) .da-atelier-window {
+    #ins-theater-overlay:not([data-device="desktop"]) .rv-frame {
         max-width: 100%;
         height: 100%;
         border-radius: 0;
