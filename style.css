@@ -1,29 +1,32 @@
 /* ==========================================================================
-   大梦初醒 · Dream Awaken — Folio Editorial & Multi-Widget Ins Aesthetic
+   大梦初醒 · Dream Awaken — 原创「枕边标本与梦境显影」多组件 Ins 美学
    ========================================================================== */
 
 #ins-theater-overlay {
-    --da-paper: #f6f4f0;
-    --da-paper-pure: #fcfbf9;
-    --da-card: #ffffff;
-    --da-ink: #1f1d1b;
-    --da-ink-soft: #57524d;
-    --da-ink-muted: #968f87;
-    --da-line: rgba(35, 31, 28, 0.1);
-    --da-line-strong: rgba(35, 31, 28, 0.22);
-    --da-pill-dark: linear-gradient(135deg, #3a3734 0%, #59544f 48%, #2d2a28 100%);
-    --da-serif: "Didot", "Bodoni MT", "Georgia", "Noto Serif SC", "Songti SC", "STSong", serif;
+    --da-canvas: #f5f1eb;
+    --da-canvas-sub: #ece6dd;
+    --da-paper: #fffdf9;
+    --da-ink: #2b2623;
+    --da-ink-mid: #6e655e;
+    --da-ink-light: #a69c93;
+    --da-accent: #8e7662;
+    --da-accent-soft: rgba(142, 118, 98, 0.14);
+    --da-rose: #c7a9a3;
+    --da-sage: #a7b5a8;
+    --da-amber: #cbb598;
+    --da-border: rgba(95, 80, 65, 0.12);
+    --da-border-dash: rgba(95, 80, 65, 0.22);
+    --da-serif: "Songti SC", "Noto Serif SC", "STSong", "Georgia", serif;
     --da-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    --da-mono: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
 
     position: fixed;
     left: 0;
     right: 0;
     top: var(--da-vv-top, 0px);
     height: var(--da-vv-height, 100dvh);
-    background: rgba(24, 22, 20, 0.42);
-    backdrop-filter: blur(14px) saturate(115%);
-    -webkit-backdrop-filter: blur(14px) saturate(115%);
+    background: rgba(32, 28, 25, 0.36);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     z-index: 9999;
     display: flex;
     align-items: center;
@@ -35,6 +38,20 @@
     font-family: var(--da-sans);
     color: var(--da-ink);
     box-sizing: border-box;
+}
+
+/* 夜间暖雾阅读模式（原创昼夜切换微交互） */
+#ins-theater-overlay[data-ambience="dusk"] {
+    --da-canvas: #23201e;
+    --da-canvas-sub: #2d2926;
+    --da-paper: #2c2825;
+    --da-ink: #ede7e0;
+    --da-ink-mid: #b5aba1;
+    --da-ink-light: #7f766d;
+    --da-accent: #c9b199;
+    --da-accent-soft: rgba(201, 177, 153, 0.15);
+    --da-border: rgba(255, 245, 235, 0.09);
+    --da-border-dash: rgba(255, 245, 235, 0.18);
 }
 
 #ins-theater-overlay *,
@@ -56,665 +73,593 @@
     visibility: visible;
 }
 
-/* 主画册容器 + 微妙纸张噪点纹理 */
-.da-folio-shell {
+/* 主手账窗口：亚麻棉纸质感 */
+.da-atelier-window {
     width: 100%;
-    max-width: 520px;
+    max-width: 540px;
     height: min(90vh, 880px);
-    background: var(--da-paper);
-    background-image: radial-gradient(rgba(35, 30, 25, 0.035) 1px, transparent 0);
-    background-size: 18px 18px;
-    border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: var(--da-canvas);
+    background-image:
+        linear-gradient(90deg, rgba(140, 120, 100, 0.025) 1px, transparent 1px),
+        linear-gradient(rgba(140, 120, 100, 0.025) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
     box-shadow:
-        0 35px 80px -15px rgba(18, 15, 12, 0.32),
-        0 10px 28px -6px rgba(18, 15, 12, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        0 30px 70px -12px rgba(24, 19, 15, 0.28),
+        0 6px 20px rgba(24, 19, 15, 0.08);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     position: relative;
     transform: translateY(14px) scale(0.985);
-    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
 }
 
-/* 电脑端加宽为精致杂志版心 */
-#ins-theater-overlay[data-device="desktop"] .da-folio-shell {
-    max-width: 780px;
+#ins-theater-overlay[data-device="desktop"] .da-atelier-window {
+    max-width: 800px;
 }
 
-#ins-theater-overlay.active .da-folio-shell {
+#ins-theater-overlay.active .da-atelier-window {
     transform: translateY(0) scale(1);
 }
 
-/* 顶部固定区：黑曜磨砂胶囊铭牌 + 档案地址搜索栏 */
-.da-top-bar {
-    padding: 16px 18px 10px;
-    background: linear-gradient(180deg, rgba(246, 244, 240, 0.96) 75%, rgba(246, 244, 240, 0) 100%);
-    z-index: 15;
+/* ==================== 1. 原创顶栏：月相星轨徽章 + 昼夜调光器 ==================== */
+.da-masthead {
+    padding: 18px 22px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--da-border);
+    background: color-mix(in srgb, var(--da-canvas) 86%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 10;
     flex-shrink: 0;
 }
 
-.da-obsidian-banner {
-    height: 40px;
-    border-radius: 13px;
-    background: var(--da-pill-dark);
-    color: #f3EFEA;
-    padding: 0 14px 0 16px;
+.da-brand-cluster {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 6px 16px rgba(30, 27, 24, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    position: relative;
-    overflow: hidden;
-}
-
-/* 模仿图二顶部胶囊的柔光雾面高光晕 */
-.da-obsidian-banner::after {
-    content: "";
-    position: absolute;
-    top: -50%;
-    left: 28%;
-    width: 120px;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, transparent 70%);
-    pointer-events: none;
-}
-
-.da-banner-text {
-    font-family: var(--da-serif);
-    font-size: 13px;
-    letter-spacing: 1.2px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.da-banner-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    z-index: 1;
-}
-
-.da-top-icon-btn {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: none !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: #f5f2ed !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    padding: 0 !important;
-}
-
-.da-top-icon-btn:hover {
-    background: rgba(255, 255, 255, 0.25) !important;
-    transform: scale(1.05);
-}
-
-/* 拟物浏览器档案路径 + 实时搜索合一栏 */
-.da-address-bar {
-    margin-top: 10px;
-    height: 38px;
-    border-radius: 999px;
-    background: var(--da-paper-pure);
-    border: 1px solid var(--da-line-strong);
-    padding: 0 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    box-shadow: 0 2px 6px rgba(30, 25, 20, 0.03);
-}
-
-.da-address-prefix {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--da-mono);
-    font-size: 11.5px;
-    color: var(--da-ink-soft);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.da-address-input {
-    flex: 1;
-    border: none !important;
-    background: transparent !important;
-    outline: none !important;
-    font-size: 12.5px !important;
-    color: var(--da-ink) !important;
-    padding: 0 4px !important;
-    height: 100% !important;
-    min-width: 60px;
-}
-
-.da-address-input::placeholder {
-    color: var(--da-ink-muted) !important;
-    font-family: var(--da-mono);
-    font-size: 11.5px;
-}
-
-/* 主滚动画布 */
-.da-scroll-canvas {
-    flex: 1;
-    overflow-y: auto;
-    padding: 4px 18px 92px;
-    -webkit-overflow-scrolling: touch;
-}
-
-.da-scroll-canvas::-webkit-scrollbar {
-    width: 4px;
-}
-.da-scroll-canvas::-webkit-scrollbar-thumb {
-    background: rgba(60, 52, 45, 0.2);
-    border-radius: 99px;
-}
-
-/* ==================== 组件 1：Folio 胶片主视觉海报卡 ==================== */
-.da-hero-card {
-    background: var(--da-card);
-    border-radius: 20px;
-    border: 1px solid var(--da-line);
-    overflow: hidden;
-    box-shadow: 0 8px 24px rgba(30, 26, 22, 0.04);
-    margin-bottom: 14px;
-}
-
-.da-hero-visual {
-    position: relative;
-    height: 158px;
-    background: #1c1b1a;
-    overflow: hidden;
-}
-
-#ins-theater-overlay[data-device="desktop"] .da-hero-visual {
-    height: 195px;
-}
-
-.da-hero-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(100%) contrast(1.12) brightness(0.92);
-    transition: transform 0.6s ease, filter 0.4s ease;
-    display: block;
-}
-
-.da-hero-card:hover .da-hero-img {
-    transform: scale(1.03);
-    filter: grayscale(65%) contrast(1.08) brightness(0.95);
-}
-
-.da-cover-edit-btn {
-    position: absolute;
-    right: 12px;
-    top: 12px;
-    padding: 4px 10px !important;
-    border-radius: 999px !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    background: rgba(20, 18, 16, 0.52) !important;
-    backdrop-filter: blur(6px);
-    color: #f4f1ec !important;
-    font-size: 10.5px !important;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    opacity: 0.82;
-    transition: opacity 0.2s;
-}
-
-.da-cover-edit-btn:hover {
-    opacity: 1;
-}
-
-.da-hero-meta {
-    padding: 18px 20px 14px;
-}
-
-.da-hero-body-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: stretch;
-    gap: 16px;
-}
-
-.da-hero-left {
-    flex: 1;
-    min-width: 0;
-}
-
-.da-eyebrow {
-    font-family: var(--da-mono);
-    font-size: 10px;
-    letter-spacing: 2.4px;
-    text-transform: uppercase;
-    color: var(--da-ink-muted);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 6px;
-}
-
-.da-eyebrow::after {
-    content: "";
-    width: 28px;
-    height: 1px;
-    background: var(--da-line-strong);
-}
-
-.da-hero-title {
-    font-family: var(--da-serif);
-    font-size: 27px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    color: var(--da-ink);
-    margin: 0 0 6px;
-    line-height: 1.15;
-}
-
-.da-hero-quote {
-    font-family: var(--da-serif);
-    font-size: 12.5px;
-    color: var(--da-ink-soft);
-    letter-spacing: 0.8px;
-    margin: 0;
-}
-
-/* 图二同款右侧竖排印章栏 */
-.da-vertical-stamp {
-    border-left: 1px solid var(--da-line);
-    padding-left: 14px;
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-    font-family: var(--da-serif);
-    font-size: 11px;
-    letter-spacing: 4px;
-    color: var(--da-ink-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-}
-
-.da-hero-footer {
-    margin-top: 16px;
-    padding-top: 11px;
-    border-top: 1px solid var(--da-line);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: var(--da-mono);
-    font-size: 10.5px;
-    letter-spacing: 1px;
-    color: var(--da-ink-muted);
-}
-
-.da-status-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--da-ink-soft);
-    font-family: var(--da-sans);
-    font-size: 11px;
-    letter-spacing: 0.5px;
-}
-
-.da-pulse-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #5b7a62;
-    box-shadow: 0 0 0 3px rgba(91, 122, 98, 0.16);
-}
-
-/* ==================== 组件 2：图四韩系微气象 & 情绪声波胶囊组 ==================== */
-.da-widget-strip {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 10px;
-    margin-bottom: 18px;
-}
-
-@media (max-width: 520px) {
-    .da-widget-strip {
-        grid-template-columns: 1fr;
-    }
-}
-
-.da-micro-card {
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid var(--da-line);
-    border-radius: 16px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.da-mood-label {
-    font-family: var(--da-mono);
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    color: var(--da-ink-muted);
-}
-
-.da-mood-icons {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.da-mood-btn {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: 1px solid var(--da-line) !important;
-    background: #ffffff !important;
-    color: var(--da-ink-soft) !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 12px !important;
-    padding: 0 !important;
-    transition: all 0.18s ease;
-}
-
-.da-mood-btn.active {
-    background: var(--da-ink) !important;
-    color: #ffffff !important;
-    border-color: var(--da-ink) !important;
-    transform: scale(1.06);
-}
-
-.da-drops {
-    display: flex;
-    gap: 3px;
-    cursor: pointer;
-}
-
-.da-drop {
-    width: 7px;
-    height: 9px;
-    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    border: 1px solid var(--da-ink);
-    background: transparent;
-    transition: background 0.2s;
-}
-
-.da-drop.filled {
-    background: var(--da-ink);
-}
-
-.da-weather-mini {
-    font-family: var(--da-mono);
-    font-size: 11px;
-    color: var(--da-ink-soft);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-}
-
-.da-soundwave {
-    letter-spacing: 1.5px;
-    font-size: 10px;
-    color: var(--da-ink-muted);
-}
-
-/* ==================== 组件 3：馆内分区双入口切换卡（图二双栏风） ==================== */
-.da-nav-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
-.da-nav-tile {
-    background: var(--da-card);
-    border: 1px solid var(--da-line);
-    border-radius: 16px;
-    padding: 13px 15px;
-    text-align: left;
-    cursor: pointer;
-    transition: all 0.22s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    position: relative;
-}
-
-.da-nav-tile:hover {
-    border-color: var(--da-line-strong);
-    transform: translateY(-1px);
-}
-
-.da-nav-tile.active {
-    background: var(--da-ink);
-    color: #f7f4ef;
-    border-color: var(--da-ink);
-    box-shadow: 0 8px 20px rgba(25, 22, 20, 0.16);
-}
-
-.da-nav-tile-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-}
-
-.da-nav-tile-sub {
-    font-size: 11px;
-    color: var(--da-ink-muted);
-    font-family: var(--da-mono);
-}
-
-.da-nav-tile.active .da-nav-tile-sub {
-    color: rgba(247, 244, 239, 0.68);
-}
-
-/* ==================== 组件 4：档案索引区（01/02 编号轴 + 取景器封面 + 展开画布） ==================== */
-.da-section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 0 4px 10px;
-    border-bottom: 1.5px solid var(--da-ink);
-    margin-bottom: 6px;
-}
-
-.da-section-title {
-    font-family: var(--da-serif);
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: 1px;
-}
-
-.da-section-index {
-    font-family: var(--da-mono);
-    font-size: 11.5px;
-    color: var(--da-ink-soft);
-    letter-spacing: 1px;
-}
-
-.da-archive-item {
-    border-bottom: 1px solid var(--da-line);
-    padding: 16px 2px;
-    transition: background 0.2s ease;
-}
-
-.da-archive-row {
-    display: flex;
-    align-items: flex-start;
     gap: 12px;
 }
 
-/* 左侧 01 | ● 编号时间轴 */
-.da-serial-col {
-    width: 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    padding-top: 2px;
-    flex-shrink: 0;
-}
-
-.da-serial-num {
-    font-family: var(--da-mono);
-    font-size: 11px;
-    color: var(--da-ink-muted);
-}
-
-.da-serial-line {
-    width: 1px;
-    height: 16px;
-    background: var(--da-line-strong);
-}
-
-.da-serial-node {
-    width: 7px;
-    height: 7px;
+.da-astrolabe-icon {
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    border: 1.5px solid var(--da-ink-soft);
-    background: transparent;
-}
-
-.da-archive-item.expanded .da-serial-node {
-    background: var(--da-ink);
-    border-color: var(--da-ink);
-}
-
-/* 图二同款四角取景框缩略图 ⌜ ⌟ */
-.da-thumb-frame {
-    width: 58px;
-    height: 58px;
-    padding: 4px;
-    position: relative;
-    flex-shrink: 0;
-    cursor: pointer;
-}
-
-.da-thumb-frame::before,
-.da-thumb-frame::after {
-    content: "";
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    border-color: var(--da-ink-soft);
-    border-style: solid;
-    pointer-events: none;
-    transition: all 0.2s ease;
-}
-
-.da-thumb-frame::before {
-    top: 0;
-    left: 0;
-    border-width: 1px 0 0 1px;
-}
-
-.da-thumb-frame::after {
-    right: 0;
-    bottom: 0;
-    border-width: 0 1px 1px 0;
-}
-
-.da-archive-item:hover .da-thumb-frame::before,
-.da-archive-item:hover .da-thumb-frame::after {
-    width: 13px;
-    height: 13px;
-    border-color: var(--da-ink);
-}
-
-.da-thumb-inner {
-    width: 100%;
-    height: 100%;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #e9e4dc;
+    border: 1px dashed var(--da-accent);
+    background: var(--da-paper);
+    color: var(--da-accent);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: var(--da-serif);
-    font-size: 13px;
-    color: var(--da-ink-soft);
-}
-
-.da-thumb-inner img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(85%) contrast(1.06);
-}
-
-.da-item-main {
-    flex: 1;
-    min-width: 0;
-    cursor: pointer;
-}
-
-.da-item-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-    flex-wrap: wrap;
-}
-
-.da-item-title {
-    font-family: var(--da-serif);
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--da-ink);
-    letter-spacing: 0.3px;
-}
-
-.da-item-tag {
-    font-size: 10.5px;
-    padding: 1px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--da-line-strong);
-    color: var(--da-ink-soft);
-    background: rgba(255, 255, 255, 0.65);
-}
-
-.da-item-meta {
-    font-family: var(--da-mono);
-    font-size: 11px;
-    color: var(--da-ink-muted);
-    margin-bottom: 3px;
-}
-
-.da-item-excerpt {
-    font-size: 12px;
-    color: var(--da-ink-soft);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.da-item-ops {
-    display: flex;
-    align-items: center;
-    gap: 4px;
     flex-shrink: 0;
 }
 
-.da-op-btn {
+.da-brand-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.da-main-name {
+    font-family: var(--da-serif);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--da-ink);
+}
+
+.da-sub-motto {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    color: var(--da-ink-light);
+}
+
+.da-head-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.da-ambience-pill {
+    height: 32px;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--da-border) !important;
+    background: var(--da-paper) !important;
+    color: var(--da-ink-mid) !important;
+    font-size: 11.5px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.da-ambience-pill:hover {
+    border-color: var(--da-accent) !important;
+    color: var(--da-ink) !important;
+}
+
+.da-close-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--da-border) !important;
+    background: var(--da-paper) !important;
+    color: var(--da-ink-mid) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 0 !important;
+}
+
+.da-close-circle:hover {
+    background: var(--da-canvas-sub) !important;
+    color: var(--da-ink) !important;
+    transform: rotate(90deg);
+}
+
+/* 主滚动区 */
+.da-journal-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px 34px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.da-journal-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+.da-journal-scroll::-webkit-scrollbar-thumb {
+    background: rgba(140, 120, 100, 0.24);
+    border-radius: 99px;
+}
+
+/* ==================== 2. 原创主视觉：和纸胶带拍立得相纸 + 枕边序言并排夹 ==================== */
+.da-polaroid-stage {
+    background: var(--da-paper);
+    border: 1px solid var(--da-border);
+    border-radius: 24px;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 148px 1fr;
+    gap: 18px;
+    align-items: center;
+    position: relative;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 26px -8px rgba(45, 35, 25, 0.06);
+}
+
+#ins-theater-overlay[data-device="desktop"] .da-polaroid-stage {
+    grid-template-columns: 185px 1fr;
+    padding: 22px 24px;
+    gap: 24px;
+}
+
+@media (max-width: 440px) {
+    .da-polaroid-stage {
+        grid-template-columns: 118px 1fr;
+        gap: 14px;
+        padding: 15px;
+    }
+}
+
+/* 倾斜拍立得白边相纸 + 顶部半透明和纸胶带 */
+.da-polaroid-frame {
+    background: #ffffff;
+    padding: 7px 7px 22px;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(35, 28, 22, 0.12);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transform: rotate(-2.2deg);
+    transition: transform 0.35s ease;
+    position: relative;
+    cursor: pointer;
+}
+
+.da-polaroid-frame:hover {
+    transform: rotate(0deg) scale(1.02);
+}
+
+/* 和纸胶带贴条 */
+.da-washi-tape {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(3deg);
+    width: 56px;
+    height: 16px;
+    background: rgba(212, 193, 172, 0.62);
+    backdrop-filter: blur(2px);
+    border-left: 1px dashed rgba(255, 255, 255, 0.6);
+    border-right: 1px dashed rgba(255, 255, 255, 0.6);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.da-polaroid-photo {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 3px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #dfd5c8, #bfb09f);
+    position: relative;
+}
+
+.da-polaroid-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: sepia(12%) contrast(0.98) brightness(0.97);
+}
+
+.da-polaroid-caption {
+    position: absolute;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: "Georgia", serif;
+    font-style: italic;
+    font-size: 9.5px;
+    color: #8b7e72;
+    letter-spacing: 0.8px;
+}
+
+.da-prologue-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.da-chapter-chip {
+    align-self: flex-start;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--da-accent-soft);
+    color: var(--da-accent);
+    font-weight: 600;
+}
+
+.da-prologue-heading {
+    font-family: var(--da-serif);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+    color: var(--da-ink);
+}
+
+.da-prologue-verse {
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--da-ink-mid);
+    margin: 0;
+}
+
+/* 三格迷你手账印章数据 */
+.da-stats-trio {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 8px;
+    margin-top: 2px;
+    border-top: 1px dashed var(--da-border-dash);
+    flex-wrap: wrap;
+}
+
+.da-stat-cell {
+    display: flex;
+    flex-direction: column;
+}
+
+.da-stat-val {
+    font-family: var(--da-serif);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--da-ink);
+}
+
+.da-stat-key {
+    font-size: 10px;
+    color: var(--da-ink-light);
+    letter-spacing: 0.6px;
+}
+
+/* ==================== 3. 原创微交互组件：清醒度调频尺 + 香氛书签流 ==================== */
+.da-lucidity-bar {
+    background: var(--da-paper);
+    border: 1px solid var(--da-border);
+    border-radius: 18px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.da-lucid-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.da-lucid-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--da-ink-mid);
+}
+
+.da-scale-track {
+    display: inline-flex;
+    align-items: center;
+    background: var(--da-canvas);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--da-border);
+    gap: 3px;
+}
+
+.da-scale-node {
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--da-ink-mid) !important;
+    font-size: 11px !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.da-scale-node.active {
+    background: var(--da-accent) !important;
+    color: #fffdf9 !important;
+    font-weight: 500;
+}
+
+.da-lucid-whisper {
+    font-family: var(--da-serif);
+    font-size: 11.5px;
+    color: var(--da-ink-light);
+    font-style: italic;
+}
+
+/* 主功能胶囊切换 + 极简羽毛笔搜索栏 */
+.da-control-deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.da-mode-tabs {
+    display: inline-flex;
+    gap: 8px;
+}
+
+.da-tab-pill {
+    padding: 7px 16px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--da-border) !important;
+    background: var(--da-paper) !important;
+    color: var(--da-ink-mid) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.da-tab-pill.active {
+    background: var(--da-ink) !important;
+    color: var(--da-paper) !important;
+    border-color: var(--da-ink) !important;
+}
+
+.da-feather-search {
+    position: relative;
+    flex: 1 1 200px;
+    max-width: 260px;
+}
+
+@media (max-width: 560px) {
+    .da-feather-search {
+        max-width: 100%;
+        flex: 1 1 100%;
+    }
+}
+
+.da-feather-search input {
+    width: 100% !important;
+    height: 34px !important;
+    padding: 0 14px 0 32px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--da-border) !important;
+    background: var(--da-paper) !important;
+    color: var(--da-ink) !important;
+    font-size: 12.5px !important;
+    outline: none !important;
+}
+
+.da-feather-search input:focus {
+    border-color: var(--da-accent) !important;
+}
+
+.da-feather-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--da-ink-light);
+    pointer-events: none;
+    font-size: 12px;
+}
+
+/* 香氛丝带标签快速筛选条 */
+.da-scent-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+}
+.da-scent-ribbon::-webkit-scrollbar {
+    display: none;
+}
+
+.da-scent-chip {
+    padding: 4px 12px !important;
+    border-radius: 999px !important;
+    border: 1px dashed var(--da-border-dash) !important;
+    background: transparent !important;
+    color: var(--da-ink-mid) !important;
+    font-size: 11.5px !important;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.da-scent-chip.active,
+.da-scent-chip:hover {
+    background: var(--da-accent-soft) !important;
+    border-style: solid !important;
+    border-color: var(--da-accent) !important;
+    color: var(--da-ink) !important;
+}
+
+/* ==================== 4. 原创卡片：邮票齿孔侧封 · 梦境切片标本卡 ==================== */
+#da-specimen-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.da-specimen-card {
+    background: var(--da-paper);
+    border: 1px solid var(--da-border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px -6px rgba(40, 30, 20, 0.05);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+}
+
+/* 左侧莫兰迪香氛色带装帧线 */
+.da-specimen-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 3.5px;
+    border-radius: 0 4px 4px 0;
+    background: var(--da-accent);
+}
+.da-specimen-card[data-scent="rose"]::before { background: var(--da-rose); }
+.da-specimen-card[data-scent="sage"]::before { background: var(--da-sage); }
+.da-specimen-card[data-scent="amber"]::before { background: var(--da-amber); }
+
+.da-specimen-head {
+    padding: 15px 18px 13px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.da-wax-seal {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #d8c3ae, #9e846c);
+    color: #fffdf9;
+    font-family: var(--da-serif);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 3px 8px rgba(90, 70, 50, 0.16);
+    flex-shrink: 0;
+}
+
+.da-specimen-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.da-specimen-topline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+    flex-wrap: wrap;
+}
+
+.da-dream-no {
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: var(--da-accent);
+    font-weight: 600;
+}
+
+.da-tag-badge {
+    font-size: 10.5px;
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: var(--da-canvas);
+    color: var(--da-ink-mid);
+    border: 1px solid var(--da-border);
+}
+
+.da-specimen-title {
+    font-family: var(--da-serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--da-ink);
+    margin-bottom: 2px;
+    word-break: break-word;
+}
+
+.da-specimen-sub {
+    font-size: 11.5px;
+    color: var(--da-ink-light);
+}
+
+.da-specimen-tools {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.da-tool-btn {
     width: 30px;
     height: 30px;
-    border-radius: 9px;
+    border-radius: 10px;
     border: 1px solid transparent !important;
     background: transparent !important;
-    color: var(--da-ink-soft) !important;
+    color: var(--da-ink-mid) !important;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -723,28 +668,26 @@
     padding: 0 !important;
 }
 
-.da-op-btn:hover {
-    background: rgba(35, 30, 25, 0.06) !important;
+.da-tool-btn:hover {
+    background: var(--da-canvas) !important;
+    border-color: var(--da-border) !important;
     color: var(--da-ink) !important;
 }
 
-.da-op-btn.del:hover {
-    background: #fbeaea !important;
-    color: #a94444 !important;
+.da-tool-btn.danger:hover {
+    background: #fdf0f0 !important;
+    color: #b55454 !important;
 }
 
-/* 展开的 HTML 沙盒画布舞台 */
-.da-sandbox-drawer {
-    margin-top: 14px;
-    padding: 6px;
-    border-radius: 16px;
-    background: #ffffff;
-    border: 1px solid var(--da-line);
-    box-shadow: 0 6px 20px rgba(30, 25, 20, 0.04);
+/* 撕纸虚线隔断 + 沙盒画布内页 */
+.da-specimen-canvas-wrap {
+    margin: 0 14px 14px 16px;
+    padding: 12px 6px 6px;
+    border-top: 1px dashed var(--da-border-dash);
     display: none;
 }
 
-.da-archive-item.expanded .da-sandbox-drawer {
+.da-specimen-card.open .da-specimen-canvas-wrap {
     display: block;
 }
 
@@ -754,210 +697,102 @@
     border-radius: 12px;
     background: transparent;
     display: block;
-    min-height: 70px;
+    min-height: 68px;
 }
 
-.da-colophon {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 4px 4px;
-    font-family: var(--da-serif);
-    font-style: italic;
-    font-size: 12px;
-    color: var(--da-ink-muted);
-}
-
-/* ==================== 组件 5：图二同款 Borrowing Slip（私人借阅凭证弹窗） ==================== */
-.da-slip-backdrop {
+/* ==================== 5. 原创沉浸显影灯箱（Lightbox 独立观片台） ==================== */
+.da-lightbox {
     position: absolute;
     inset: 0;
-    background: rgba(22, 20, 18, 0.36);
-    backdrop-filter: blur(5px);
-    z-index: 40;
+    background: rgba(25, 21, 18, 0.55);
+    backdrop-filter: blur(8px);
+    z-index: 30;
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 18px;
 }
 
-.da-slip-backdrop.open {
+.da-lightbox.open {
     display: flex;
 }
 
-.da-slip-modal {
+.da-lightbox-sheet {
     width: 100%;
-    max-width: 600px;
-    max-height: 84%;
-    background: var(--da-paper-pure);
-    border-radius: 20px;
-    border: 1px solid var(--da-line-strong);
-    box-shadow: 0 24px 60px rgba(15, 12, 10, 0.28);
+    max-width: 620px;
+    max-height: 86%;
+    background: var(--da-paper);
+    border-radius: 24px;
+    border: 1px solid var(--da-border);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
 
-.da-slip-head {
+.da-lightbox-bar {
     padding: 14px 18px;
-    border-bottom: 1px solid var(--da-line);
+    border-bottom: 1px dashed var(--da-border-dash);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-family: var(--da-mono);
-    font-size: 10.5px;
-    letter-spacing: 1.8px;
-    color: var(--da-ink-muted);
 }
 
-.da-slip-body {
-    padding: 18px 20px;
+.da-lightbox-body {
+    padding: 16px 18px 20px;
     overflow-y: auto;
     flex: 1;
 }
 
-.da-slip-heading {
-    font-family: var(--da-serif);
-    font-size: 22px;
-    font-weight: 700;
-    margin: 0 0 2px;
-}
-
-.da-slip-sub {
-    font-size: 11.5px;
-    color: var(--da-ink-muted);
-    margin-bottom: 14px;
-}
-
-.da-slip-stage {
-    padding: 6px;
-    border-radius: 14px;
-    background: #ffffff;
-    border: 1px solid var(--da-line);
-}
-
-/* ==================== 组件 6：图三同款底部悬浮黑胶氛围栏 ==================== */
-.da-floating-dock {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    height: 48px;
-    border-radius: 999px;
-    background: rgba(30, 28, 26, 0.92);
-    backdrop-filter: blur(12px);
-    color: #f4f1ec;
-    padding: 0 10px 0 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    box-shadow: 0 12px 30px rgba(15, 13, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    z-index: 25;
-}
-
-.da-disc-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #cfc7bc, #7f766d);
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--da-serif);
-    font-size: 11px;
-    color: #1f1d1b;
-    font-weight: 700;
-    flex-shrink: 0;
-    animation: daSpin 14s linear infinite;
-    animation-play-state: paused;
-}
-
-.da-floating-dock.playing .da-disc-avatar {
-    animation-play-state: running;
-}
-
-@keyframes daSpin {
-    to { transform: rotate(360deg); }
-}
-
-.da-dock-text {
-    flex: 1;
-    min-width: 0;
-    font-size: 12px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    letter-spacing: 0.3px;
-}
-
-.da-dock-sub {
-    color: rgba(244, 241, 236, 0.55);
-    font-size: 11px;
-    margin-left: 6px;
-}
-
-.da-dock-play {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: none !important;
-    background: #f4f1ec !important;
-    color: #1f1d1b !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    font-size: 11px !important;
-    padding: 0 !important;
-}
-
-.da-empty-box {
+.da-empty-state {
     text-align: center;
-    padding: 44px 20px;
-    color: var(--da-ink-muted);
-    font-family: var(--da-serif);
-    font-size: 14px;
-    line-height: 1.8;
+    padding: 46px 22px;
+    background: color-mix(in srgb, var(--da-paper) 70%, transparent);
+    border: 1px dashed var(--da-border-dash);
+    border-radius: 22px;
+    color: var(--da-ink-mid);
 }
 
 /* ==========================================================================
-   手机端 100% 满屏沉浸适配（彻底消除顶部未渲染空白区）
+   手机端 100% 满屏贴合视口适配（无顶部黑边）
    ========================================================================== */
 #ins-theater-overlay[data-device="mobile"] {
     padding: 0;
     align-items: stretch;
 }
 
-#ins-theater-overlay[data-device="mobile"] .da-folio-shell {
+#ins-theater-overlay[data-device="mobile"] .da-atelier-window {
     max-width: 100%;
     width: 100%;
     height: 100%;
     max-height: 100%;
     border-radius: 0;
     border: none;
-    transform: translateY(18px);
+    transform: translateY(16px);
 }
 
-#ins-theater-overlay[data-device="mobile"].active .da-folio-shell {
+#ins-theater-overlay[data-device="mobile"].active .da-atelier-window {
     transform: translateY(0);
 }
 
-#ins-theater-overlay[data-device="mobile"] .da-top-bar {
-    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+#ins-theater-overlay[data-device="mobile"] .da-masthead {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
 }
 
-#ins-theater-overlay[data-device="mobile"] .da-address-input {
-    font-size: 16px !important; /* 防止 iOS 点击输入框放大页面 */
+#ins-theater-overlay[data-device="mobile"] .da-journal-scroll {
+    padding: 14px 15px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+#ins-theater-overlay[data-device="mobile"] .da-feather-search input {
+    font-size: 16px !important;
+    height: 38px !important;
 }
 
 @media (max-width: 768px) {
     #ins-theater-overlay:not([data-device="desktop"]) {
         padding: 0;
     }
-    #ins-theater-overlay:not([data-device="desktop"]) .da-folio-shell {
+    #ins-theater-overlay:not([data-device="desktop"]) .da-atelier-window {
         max-width: 100%;
         height: 100%;
         border-radius: 0;
