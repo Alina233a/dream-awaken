@@ -1,7 +1,11 @@
 import { getContext, extension_settings } from "../../../extensions.js";
-import { saveSettingsDebounced } from "../../../../script.js";
+import { saveSettingsDebounced, getRequestHeaders } from "../../../../script.js";
 
 const extensionName = "dream-awaken";
+
+// 自动获取当前插件自己的真实文件夹路径（兼容全局安装与 default-user 安装）
+const CURRENT_EXT_DIR_URL = new URL(".", import.meta.url);
+const EXT_FOLDER_NAME = CURRENT_EXT_DIR_URL.pathname.replace(/\/+$/, "").split("/").pop() || extensionName;
 
 const DEFAULT_HERO_BGS = {
     day:    "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
@@ -72,8 +76,8 @@ function loadSettings() {
             heroBgs: { ...DEFAULT_HERO_BGS },
             sortOrder: "newest",
             autoCapture: true,
-            watchTags: [],      // 默认空白，不预置任何他人的标签名，完全由用户自行填写
-            detailKeywords: [], // 默认空白，由用户按需填写折叠条标题词
+            watchTags: [],
+            detailKeywords: [],
             capturedHashes: [],
             items: [
                 {
@@ -89,7 +93,7 @@ function loadSettings() {
                         </div>
                         <h4 style="margin:0 0 8px;font-family:'Songti SC',serif;font-size:15.5px;font-weight:600;color:#ffffff;">冷雾漫过站牌的第七分钟</h4>
                         <p style="margin:0;font-size:12.5px;line-height:1.8;color:#c7c5be;">
-                            可在上方「⚙ 捕获规则」填入你自己使用的标签名开启自动收录；点击搜索框左侧的「☰ / ⊞」可切换列表与正方形橱窗视图。
+                            可在上方「⚙ 捕获规则」填入你自己使用的标签名开启自动收录；点击搜索框左侧的切换图标可自由切换列表与正方形橱窗视图。
                         </p>
                     </div>`,
                     createdAt: Date.now()
@@ -175,7 +179,6 @@ function mountSandboxHtml(iframe, rawHtml) {
     iframe.srcdoc = wrappedDoc;
 }
 
-// 正方形橱窗模式沙盒（同时支持点击按钮与点击沙盒内部空白处直接弹出放大窗！）
 function mountSquareSandboxHtml(iframe, rawHtml, onZoomClick) {
     const wrappedDoc = `<!DOCTYPE html>
 <html>
@@ -483,6 +486,28 @@ function injectModal() {
     `).join("");
 
     const modalHtml = `
+        <div class="da-check-toast" id="da-check-toast">
+            <div class="da-check-toast-title">大梦初醒已检查更新</div>
+            <div class="da-check-toast-sub" id="da-check-toast-sub">当前已是最新版</div>
+        </div>
+
+        <div id="da-update-center-mask">
+            <div class="da-update-card">
+                <div class="da-upd-eyebrow">DREAM AWAKEN // UPDATE</div>
+                <h3 class="da-upd-title">发现新版本可更新</h3>
+                <div class="da-upd-ver-pill">
+                    <span id="da-upd-old">v1.0.0</span>
+                    <span>→</span>
+                    <b id="da-upd-new">v1.0.1</b>
+                </div>
+                <p class="da-upd-desc" id="da-upd-desc">大梦初醒发布了新版本，点击下方按钮将自动完成扩展更新并刷新酒馆页面，无需手动刷新。</p>
+                <div class="da-upd-actions">
+                    <button class="da-upd-btn" id="da-upd-later">稍后再说</button>
+                    <button class="da-upd-btn primary" id="da-upd-confirm">✦ 立即更新并刷新</button>
+                </div>
+            </div>
+        </div>
+
         <div id="ins-theater-overlay" data-theme="${curTheme}">
             <div class="rv-frame">
                 <div class="rv-topbar">
@@ -639,8 +664,21 @@ function injectModal() {
                         </div>
                         <div class="rv-deck-right" id="rv-search-wrap">
                             <div class="rv-layout-toggle" title="切换保留方式：列表展开式 / 正方形双列橱窗式">
-                                <button class="rv-layout-btn ${settings.viewLayout !== "grid" ? "active" : ""}" id="rv-view-list" title="列表展开式（默认）">☰</button>
-                                <button class="rv-layout-btn ${settings.viewLayout === "grid" ? "active" : ""}" id="rv-view-grid" title="正方形双列橱窗式">⊞</button>
+                                <button class="rv-layout-btn ${settings.viewLayout !== "grid" ? "active" : ""}" id="rv-view-list" title="列表展开式（默认）">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                        <line x1="2.5" y1="4" x2="13.5" y2="4"/>
+                                        <line x1="2.5" y1="8" x2="13.5" y2="8"/>
+                                        <line x1="2.5" y1="12" x2="13.5" y2="12"/>
+                                    </svg>
+                                </button>
+                                <button class="rv-layout-btn ${settings.viewLayout === "grid" ? "active" : ""}" id="rv-view-grid" title="正方形双列橱窗式">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                                        <rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1"/>
+                                        <rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1"/>
+                                        <rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1"/>
+                                        <rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1"/>
+                                    </svg>
+                                </button>
                             </div>
                             <div class="rv-search-pill">
                                 <span class="rv-search-ico">⌕</span>
@@ -705,6 +743,8 @@ function injectModal() {
     $("#ins-theater-overlay").on("click", function (e) {
         if (e.target === this) closeModal();
     });
+
+    $("#da-upd-later").on("click", () => $("#da-update-center-mask").removeClass("open"));
 
     $("#rv-view-list").on("click", () => {
         settings.viewLayout = "list";
@@ -856,6 +896,116 @@ function injectModal() {
     });
 }
 
+// ================= 开屏自动检查 GitHub 更新 + 屏幕正中央一键更新并自动刷新 =================
+function compareSemver(vRemote, vLocal) {
+    const a = String(vRemote || "0").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+    const b = String(vLocal || "0").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const diff = (a[i] || 0) - (b[i] || 0);
+        if (diff !== 0) return diff;
+    }
+    return 0;
+}
+
+function parseGithubRawManifestUrls(homePage) {
+    if (!homePage || typeof homePage !== "string" || homePage.includes("你的")) return [];
+    const m = homePage.match(/github\.com\/([^/]+)\/([^/#?]+)/i);
+    if (!m) return [];
+    const owner = m[1];
+    const repo = m[2].replace(/\.git$/i, "");
+    const ts = Date.now();
+    return [
+        `https://raw.githubusercontent.com/${owner}/${repo}/main/manifest.json?t=${ts}`,
+        `https://raw.githubusercontent.com/${owner}/${repo}/master/manifest.json?t=${ts}`
+    ];
+}
+
+async function performOneClickExtensionUpdate() {
+    const btn = $("#da-upd-confirm");
+    btn.prop("disabled", true).text("正在拉取更新并刷新...");
+
+    const headers = typeof getRequestHeaders === "function"
+        ? getRequestHeaders()
+        : { "Content-Type": "application/json" };
+
+    // 依次兼容新旧版 SillyTavern 的扩展更新 API（兼容全局与用户级安装）
+    const candidatePayloads = [
+        { extensionName: EXT_FOLDER_NAME, global: false },
+        { extensionName: EXT_FOLDER_NAME, global: true },
+        { extensionName: extensionName, global: false },
+        { extensionName: extensionName, global: true }
+    ];
+
+    let updatedOk = false;
+    for (const bodyObj of candidatePayloads) {
+        try {
+            const resp = await fetch("/api/extensions/update", {
+                method: "POST",
+                headers,
+                body: JSON.stringify(bodyObj)
+            });
+            if (resp.ok) {
+                updatedOk = true;
+                break;
+            }
+        } catch (e) {}
+    }
+
+    if (updatedOk) {
+        btn.text("✓ 更新完成，正在刷新页面...");
+        setTimeout(() => window.location.reload(), 450);
+    } else {
+        // 若用户在本地直接建文件夹而非通过 Git 克隆安装，给出友好引导并照样提供刷新
+        btn.prop("disabled", false).text("立即刷新页面");
+        $("#da-upd-desc").text("提示：若你不是通过酒馆 Git 链接安装的，请先在扩展面板点一次更新；若已同步文件，直接点下方按钮即可刷新生效。");
+        btn.off("click").on("click", () => window.location.reload());
+    }
+}
+
+async function checkExtensionUpdateOnBoot() {
+    try {
+        const localUrl = new URL("manifest.json", CURRENT_EXT_DIR_URL).href + `?t=${Date.now()}`;
+        const localResp = await fetch(localUrl);
+        if (!localResp.ok) return;
+        const localManifest = await localResp.json();
+        const localVer = localManifest.version || "1.0.0";
+
+        const rawUrls = parseGithubRawManifestUrls(localManifest.homePage || "");
+        if (!rawUrls.length) return;
+
+        let remoteManifest = null;
+        for (const u of rawUrls) {
+            try {
+                const r = await fetch(u, { cache: "no-store" });
+                if (r.ok) {
+                    remoteManifest = await r.json();
+                    break;
+                }
+            } catch (e) {}
+        }
+
+        if (!remoteManifest || !remoteManifest.version) return;
+        const remoteVer = remoteManifest.version;
+
+        if (compareSemver(remoteVer, localVer) > 0) {
+            // 有新版本：直接在酒馆屏幕正中央弹出高定更新弹窗！
+            $("#da-upd-old").text(`v${localVer.replace(/^v/i, "")}`);
+            $("#da-upd-new").text(`v${remoteVer.replace(/^v/i, "")}`);
+            $("#da-upd-confirm").off("click").on("click", performOneClickExtensionUpdate);
+            $("#da-update-center-mask").addClass("open");
+        } else {
+            // 已是最新版：顶部浮现轻巧的检查完毕胶囊，2.6 秒后自动收起
+            $("#da-check-toast-sub").text(`当前 v${localVer.replace(/^v/i, "")} 已是最新版`);
+            const toast = $("#da-check-toast");
+            toast.addClass("show");
+            setTimeout(() => toast.removeClass("show"), 2600);
+        }
+    } catch (err) {
+        // 离线或网络波动时静默跳过，绝不影响酒馆正常使用
+    }
+}
+
+// ================= 核心嗅探引擎 =================
 function extractSnippetsFromMessage(rawText, settings) {
     const results = [];
     if (!rawText || typeof rawText !== "string") return results;
@@ -1073,6 +1223,9 @@ jQuery(async () => {
     loadSettings();
     injectModal();
     bindTunerEvents();
+
+    // 打开酒馆 1.2 秒后自动检查 GitHub 是否有新版本
+    setTimeout(checkExtensionUpdateOnBoot, 1200);
 
     const ctx = getContext();
     if (ctx && ctx.eventSource && ctx.event_types) {
