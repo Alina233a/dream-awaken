@@ -1950,3 +1950,121 @@
     opacity: 0.6;
     cursor: wait;
 }
+
+/* ================= v1.1 性能优化 + 精准楼层跳转微标 + 角色记忆馆分支条补丁 ================= */
+
+#ins-theater-overlay.active {
+    pointer-events: auto;
+}
+
+/* 渲染重绘隔离：点击插件内任何按钮绝不牵连外部酒馆重排卡顿 */
+.rv-frame,
+.rv-editorial-hero,
+.rv-film-card,
+.rv-square-item {
+    contain: layout paint;
+}
+
+/* 「☆ 仅星标」点亮态 */
+.rv-roam-btn.active {
+    background: var(--rv-ink) !important;
+    color: var(--rv-bg) !important;
+    border-color: var(--rv-ink) !important;
+}
+#ins-theater-overlay[data-theme="glass"] .rv-roam-btn.active {
+    background: rgba(255, 255, 255, 0.9) !important;
+    color: #16181d !important;
+}
+
+/* 角色记忆馆：平行时间线存档分支筛选栏 */
+.rv-branch-bar {
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed var(--rv-line);
+}
+.rv-branch-chip {
+    font-family: var(--rv-sans) !important;
+    font-size: 11.5px !important;
+}
+.rv-branch-mini {
+    font-family: var(--rv-sans);
+    font-size: 10.5px;
+    color: var(--rv-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+}
+
+/* 标题正上方：可点击的 FRAME #95-A ↗ 楼层分镜跳转微胶囊（零横向挤占标题宽度） */
+.rv-frame-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px !important;
+    margin-left: -3px !important;
+    border-radius: 999px !important;
+    border: 1px solid transparent !important;
+    background: var(--rv-pill-bg) !important;
+    color: var(--rv-ink-sec) !important;
+    font-family: var(--rv-mono) !important;
+    font-size: 10px !important;
+    letter-spacing: 0.8px;
+    line-height: 1.45 !important;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.rv-frame-jump:hover {
+    background: var(--rv-ink) !important;
+    color: var(--rv-bg) !important;
+    border-color: var(--rv-ink) !important;
+}
+.rv-frame-jump.is-other-chat {
+    border-style: dashed !important;
+    border-color: var(--rv-line-strong) !important;
+    opacity: 0.82;
+}
+
+/* 正方形双列画廊模式下的楼层副栏 */
+.rv-sq-submeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+    min-width: 0;
+}
+
+/* 手机窄屏保护标题空间：小于 480px 时「▶ 显影」自动收束为精致圆图标，标题完整不省略 */
+@media (max-width: 480px) {
+    .rv-film-card {
+        padding: 14px 13px !important;
+    }
+    .rv-card-head {
+        gap: 10px;
+    }
+    .rv-index-spine {
+        width: 32px;
+        padding-right: 8px;
+    }
+    .rv-act-pill .rv-play-txt {
+        display: none;
+    }
+    .rv-act-pill {
+        width: 28px;
+        padding: 0 !important;
+        justify-content: center;
+    }
+}
+
+/* 跳转回酒馆原楼层时的暖金呼吸框高亮 */
+@keyframes daFloorPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(196, 158, 112, 0); }
+    20%  { box-shadow: 0 0 0 3px rgba(196, 158, 112, 0.55), 0 10px 28px rgba(196, 158, 112, 0.22); }
+    75%  { box-shadow: 0 0 0 3px rgba(196, 158, 112, 0.35), 0 6px 18px rgba(196, 158, 112, 0.12); }
+    100% { box-shadow: 0 0 0 0 rgba(196, 158, 112, 0); }
+}
+#chat .mes.da-floor-flash {
+    border-radius: 14px;
+    animation: daFloorPulse 2.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
